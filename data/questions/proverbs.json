@@ -1,0 +1,152 @@
+[
+  {
+    "id": "pv-001",
+    "prefix": "가는 말이 고와야",
+    "suffix": "말이 곱다.",
+    "answer": "오는",
+    "choices": ["오는", "가는", "듣는", "보는"],
+    "explanation": "내가 남에게 말을 곱게 해야 남도 나에게 곱게 대한다는 뜻입니다.",
+    "difficulty": "easy",
+    "category": "인간관계"
+  },
+  {
+    "id": "pv-002",
+    "prefix": "하늘이 무너져도",
+    "suffix": "구멍이 있다.",
+    "answer": "솟아날",
+    "choices": ["솟아날", "숨어들", "들어갈", "빠져나갈"],
+    "explanation": "아무리 어려운 상황이라도 해결할 방법이 있다는 뜻입니다.",
+    "difficulty": "easy",
+    "category": "삶의지혜"
+  },
+  {
+    "id": "pv-003",
+    "prefix": "낮말은 새가 듣고 밤말은",
+    "suffix": "듣는다.",
+    "answer": "쥐가",
+    "choices": ["쥐가", "달이", "별이", "구름이"],
+    "explanation": "아무도 없는 곳에서도 말을 조심해야 한다는 뜻입니다.",
+    "difficulty": "easy",
+    "category": "삶의지혜"
+  },
+  {
+    "id": "pv-004",
+    "prefix": "서울 가서",
+    "suffix": "찾기",
+    "answer": "김서방",
+    "choices": ["김서방", "이서방", "박서방", "최서방"],
+    "explanation": "막연하게 사람이나 사물을 찾는 것이 매우 어렵다는 뜻입니다.",
+    "difficulty": "normal",
+    "category": "삶의지혜"
+  },
+  {
+    "id": "pv-005",
+    "prefix": "티끌 모아",
+    "suffix": "",
+    "answer": "태산",
+    "choices": ["태산", "황금", "보물", "집"],
+    "explanation": "작은 것도 꾸준히 모으면 큰 것이 된다는 뜻입니다.",
+    "difficulty": "easy",
+    "category": "근면"
+  },
+  {
+    "id": "pv-006",
+    "prefix": "원숭이도",
+    "suffix": "에서 떨어진다.",
+    "answer": "나무",
+    "choices": ["나무", "바위", "계단", "지붕"],
+    "explanation": "아무리 익숙한 일이라도 실수할 수 있다는 뜻입니다.",
+    "difficulty": "easy",
+    "category": "삶의지혜"
+  },
+  {
+    "id": "pv-007",
+    "prefix": "콩 심은 데",
+    "suffix": "나고",
+    "answer": "콩",
+    "choices": ["콩", "팥", "보리", "쌀"],
+    "explanation": "원인에 따라 결과가 나타난다는 뜻입니다.",
+    "difficulty": "easy",
+    "category": "삶의지혜"
+  },
+  {
+    "id": "pv-008",
+    "prefix": "구슬이 서 말이라도",
+    "suffix": "꿰어야 보배",
+    "answer": "꿰어야",
+    "choices": ["꿰어야", "보아야", "씻어야", "던져야"],
+    "explanation": "좋은 것이라도 다듬고 완성해야 가치가 생긴다는 뜻입니다.",
+    "difficulty": "normal",
+    "category": "근면"
+  },
+  {
+    "id": "pv-009",
+    "prefix": "가재는",
+    "suffix": "편",
+    "answer": "게",
+    "choices": ["게", "새우", "조개", "거북"],
+    "explanation": "처지가 비슷한 사람끼리 서로 돕는다는 뜻입니다.",
+    "difficulty": "normal",
+    "category": "인간관계"
+  },
+  {
+    "id": "pv-010",
+    "prefix": "빈 수레가",
+    "suffix": "요란하다.",
+    "answer": "더",
+    "choices": ["더", "덜", "가장", "매우"],
+    "explanation": "실속 없는 사람이 겉으로는 더 떠들썩하다는 뜻입니다.",
+    "difficulty": "easy",
+    "category": "삶의지혜"
+  },
+  {
+    "id": "pv-011",
+    "prefix": "등잔 밑이",
+    "suffix": "",
+    "answer": "어둡다",
+    "choices": ["어둡다", "밝다", "따뜻하다", "시원하다"],
+    "explanation": "가까운 곳에 있는 일을 오히려 잘 모른다는 뜻입니다.",
+    "difficulty": "easy",
+    "category": "삶의지혜"
+  },
+  {
+    "id": "pv-012",
+    "prefix": "비 온 뒤에",
+    "suffix": "굳어진다.",
+    "answer": "땅이",
+    "choices": ["땅이", "하늘이", "바람이", "구름이"],
+    "explanation": "힘든 일을 겪은 뒤에 오히려 더 단단해진다는 뜻입니다.",
+    "difficulty": "normal",
+    "category": "삶의지혜"
+  },
+  {
+    "id": "pv-013",
+    "prefix": "아는 길도",
+    "suffix": "물어 가라.",
+    "answer": "물어",
+    "choices": ["물어", "뛰어", "달려", "쉬어"],
+    "explanation": "잘 아는 일이라도 꼼꼼히 확인하는 것이 좋다는 뜻입니다.",
+    "difficulty": "easy",
+    "category": "삶의지혜"
+  },
+  {
+    "id": "pv-014",
+    "prefix": "말 한마디에",
+    "suffix": "천 냥 빚도 갚는다.",
+    "answer": "천 냥",
+    "choices": ["천 냥", "백 냥", "만 냥", "십 냥"],
+    "explanation": "말을 잘하면 어려운 일도 해결할 수 있다는 뜻입니다.",
+    "difficulty": "normal",
+    "category": "인간관계"
+  },
+  {
+    "id": "pv-015",
+    "prefix": "작은 고추가",
+    "suffix": "맵다.",
+    "answer": "더",
+    "choices": ["더", "덜", "가장", "안"],
+    "explanation": "몸집이 작아도 재능이나 능력이 뛰어날 수 있다는 뜻입니다.",
+    "difficulty": "easy",
+    "category": "삶의지혜"
+  }
+]
