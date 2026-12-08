@@ -12,7 +12,6 @@ import {
   createInitialBoard,
   generateLegalMoves,
   isInCheck,
-  isPalace,
   PIECE_LABELS,
   ROWS,
   type JanggiBoard,
@@ -21,6 +20,7 @@ import {
   type Pos,
 } from "@/lib/games/janggi/board";
 import { pickAiMove } from "@/lib/games/janggi/ai";
+import Disc3D from "@/components/game/Disc3D";
 import type { Difficulty, GameStatus } from "@/lib/types";
 
 const DIFFICULTY_OPTIONS: DifficultyOption[] = [
@@ -190,7 +190,7 @@ export default function JanggiGame() {
               {thinking
                 ? "컴퓨터가 생각 중이에요..."
                 : turn === HUMAN
-                  ? "당신 차례예요 (파란 말)"
+                  ? "당신 차례예요 (초록 말)"
                   : "컴퓨터 차례예요 (빨간 말)"}
               {checkedColor && (
                 <span className="ml-2 rounded-lg bg-incorrect/10 px-2 py-1 text-base font-extrabold text-incorrect">
@@ -201,54 +201,99 @@ export default function JanggiGame() {
           </div>
 
           <div
-            className="mx-auto w-full max-w-[34rem] rounded-xl border border-ink-300 bg-[#e8c88a] p-2"
-            style={{
-              display: "grid",
-              gridTemplateColumns: `repeat(${COLS}, 1fr)`,
-              gridTemplateRows: `repeat(${ROWS}, 1fr)`,
-              gap: "2px",
-              aspectRatio: `${COLS} / ${ROWS}`,
-            }}
+            className="board-wood relative mx-auto w-full max-w-[46rem] rounded-xl border border-[#8b5e34]/50"
+            style={{ padding: "6%", aspectRatio: `${COLS} / ${ROWS}` }}
           >
+            {/* 장기판도 칸이 아니라 선과 선이 만나는 교차점에 말을 올려놓으므로, 눈금선과 궁성 대각선을 그린다. */}
+            <svg
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 h-full w-full"
+            >
+              {Array.from({ length: COLS }, (_, c) => {
+                const x = (c / (COLS - 1)) * 100;
+                return (
+                  <line key={`c${c}`} x1={x} y1={0} x2={x} y2={100} stroke="#4a2f17" strokeWidth="0.3" vectorEffect="non-scaling-stroke" />
+                );
+              })}
+              {Array.from({ length: ROWS }, (_, r) => {
+                const y = (r / (ROWS - 1)) * 100;
+                return (
+                  <line key={`r${r}`} x1={0} y1={y} x2={100} y2={y} stroke="#4a2f17" strokeWidth="0.3" vectorEffect="non-scaling-stroke" />
+                );
+              })}
+              {([
+                [0, 2],
+                [7, 9],
+              ] as const).map(([top, bottom]) => {
+                const x1 = (3 / (COLS - 1)) * 100;
+                const x2 = (5 / (COLS - 1)) * 100;
+                const yTop = (top / (ROWS - 1)) * 100;
+                const yBottom = (bottom / (ROWS - 1)) * 100;
+                return (
+                  <g key={`palace-${top}`}>
+                    <line x1={x1} y1={yTop} x2={x2} y2={yBottom} stroke="#4a2f17" strokeWidth="0.3" vectorEffect="non-scaling-stroke" />
+                    <line x1={x2} y1={yTop} x2={x1} y2={yBottom} stroke="#4a2f17" strokeWidth="0.3" vectorEffect="non-scaling-stroke" />
+                  </g>
+                );
+              })}
+            </svg>
+
             {board.flatMap((rowCells, row) =>
               rowCells.map((cell, col) => {
                 const isSelected = selected?.row === row && selected?.col === col;
                 const isTarget = legalFromSelected.some((p) => p.row === row && p.col === col);
                 const isLastFrom = lastMove?.from.row === row && lastMove?.from.col === col;
                 const isLastTo = lastMove?.to.row === row && lastMove?.to.col === col;
-                const inPalace = isPalace("red", row, col) || isPalace("blue", row, col);
                 const label = cell ? PIECE_LABELS[cell.type][cell.color] : null;
+                const left = (col / (COLS - 1)) * 100;
+                const top = (row / (ROWS - 1)) * 100;
                 return (
                   <button
                     key={`${row}-${col}`}
                     onClick={() => handleCellClick(row, col)}
-                    className={`relative flex items-center justify-center rounded-md border border-ink-300/40 transition ${
-                      inPalace ? "bg-brand-100/50" : "bg-[#e8c88a]"
-                    } ${isTarget ? "ring-2 ring-correct" : ""} ${isSelected ? "ring-2 ring-brand-600" : ""}`}
+                    className="absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center"
+                    style={{
+                      left: `${left}%`,
+                      top: `${top}%`,
+                      width: "clamp(1.6rem, 9%, 2.8rem)",
+                      height: "clamp(1.6rem, 9%, 2.8rem)",
+                    }}
                     aria-label={
                       cell
-                        ? `${row + 1}행 ${col + 1}열, ${cell.color === "blue" ? "파란" : "빨간"} ${label}`
+                        ? `${row + 1}행 ${col + 1}열, ${cell.color === "blue" ? "초록" : "빨간"} ${label}`
                         : `${row + 1}행 ${col + 1}열${isTarget ? " (이동 가능)" : ""}`
                     }
                   >
                     {cell && (
-                      <span
-                        style={{
-                          background:
-                            cell.color === "blue"
-                              ? "radial-gradient(circle at 32% 26%, #7dd3fc, #0c4a6e 78%)"
-                              : "radial-gradient(circle at 32% 26%, #fda4af, #7f1d1d 78%)",
-                          boxShadow:
-                            "inset 0 -4px 5px rgba(0,0,0,0.4), inset 0 2px 2px rgba(255,255,255,0.5), 0 3px 4px rgba(0,0,0,0.4)",
-                        }}
-                        className={`flex h-[80%] w-[80%] items-center justify-center rounded-full text-[0.95rem] font-extrabold text-white sm:text-lg ${
-                          isLastFrom || isLastTo ? "ring-2 ring-offset-1 ring-correct" : ""
-                        }`}
+                      <Disc3D
+                        className="h-[92%] w-[92%]"
+                        shape="hex"
+                        depth={7}
+                        tilt={3}
+                        edgeColor={cell.color === "blue" ? "#052e16" : "#4c0a0a"}
+                        faceBackground={
+                          cell.color === "blue"
+                            ? "radial-gradient(circle at 32% 26%, #86efac, #14532d 78%)"
+                            : "radial-gradient(circle at 32% 26%, #fda4af, #7f1d1d 78%)"
+                        }
+                        faceBoxShadow="inset 0 -4px 5px rgba(0,0,0,0.4), inset 0 2px 2px rgba(255,255,255,0.5)"
+                        faceClassName="font-brush-hanja text-xl text-white sm:text-2xl"
+                        glow={
+                          isSelected
+                            ? "var(--color-brand-600)"
+                            : isLastFrom || isLastTo
+                              ? "var(--color-correct)"
+                              : undefined
+                        }
                       >
                         {label}
-                      </span>
+                      </Disc3D>
                     )}
-                    {!cell && isTarget && <span className="block h-3 w-3 rounded-full bg-correct/70" />}
+                    {!cell && isTarget && (
+                      <span className="block h-[35%] w-[35%] rounded-full bg-amber-400/80" />
+                    )}
                   </button>
                 );
               })

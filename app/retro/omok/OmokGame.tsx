@@ -15,6 +15,7 @@ import {
   type Stone,
 } from "@/lib/games/omok/board";
 import { pickAiMove } from "@/lib/games/omok/ai";
+import Disc3D from "@/components/game/Disc3D";
 import type { Difficulty, GameStatus } from "@/lib/types";
 
 const DIFFICULTY_OPTIONS: DifficultyOption[] = [
@@ -171,38 +172,56 @@ export default function OmokGame() {
           </div>
 
           <div
-            className="mx-auto aspect-square w-full max-w-[42rem] rounded-xl border border-ink-300 bg-[#e8c88a] p-1"
-            style={{
-              display: "grid",
-              gridTemplateColumns: `repeat(${BOARD_SIZE}, 1fr)`,
-              gridTemplateRows: `repeat(${BOARD_SIZE}, 1fr)`,
-              gap: "1px",
-            }}
+            className="board-wood relative mx-auto aspect-square w-full max-w-[52rem] rounded-xl border border-[#8b5e34]/50"
+            style={{ padding: "4.5%" }}
           >
+            {/* 바둑판처럼 선과 선이 만나는 교차점에 돌을 올려놓으므로, 칸이 아니라 눈금선을 그린다. */}
+            <svg
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 h-full w-full"
+            >
+              {Array.from({ length: BOARD_SIZE }, (_, i) => {
+                const pos = (i / (BOARD_SIZE - 1)) * 100;
+                return (
+                  <g key={i}>
+                    <line x1={pos} y1={0} x2={pos} y2={100} stroke="#5c3d1f" strokeWidth="0.25" vectorEffect="non-scaling-stroke" />
+                    <line x1={0} y1={pos} x2={100} y2={pos} stroke="#5c3d1f" strokeWidth="0.25" vectorEffect="non-scaling-stroke" />
+                  </g>
+                );
+              })}
+            </svg>
+
             {board.flatMap((rowCells, row) =>
               rowCells.map((cell, col) => {
                 const isLast = lastMove?.row === row && lastMove?.col === col;
+                const left = (col / (BOARD_SIZE - 1)) * 100;
+                const top = (row / (BOARD_SIZE - 1)) * 100;
                 return (
                   <button
                     key={`${row}-${col}`}
                     onClick={() => handleCellClick(row, col)}
                     disabled={turn !== "human" || thinking || cell !== null}
-                    className="relative flex items-center justify-center border border-ink-300/40 bg-[#e8c88a] disabled:cursor-default"
+                    className="absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center disabled:cursor-default"
+                    style={{ left: `${left}%`, top: `${top}%`, width: "clamp(1rem, 6%, 2.2rem)", height: "clamp(1rem, 6%, 2.2rem)" }}
                     aria-label={cell ? `${row + 1}행 ${col + 1}열, ${cell === "black" ? "검은 돌" : "흰 돌"}` : `${row + 1}행 ${col + 1}열에 돌 놓기`}
                   >
                     {cell && (
-                      <span
-                        style={{
-                          background:
-                            cell === "black"
-                              ? "radial-gradient(circle at 35% 28%, #6b7280, #0b0d10 72%)"
-                              : "radial-gradient(circle at 35% 28%, #ffffff, #cfd3d8 75%)",
-                          boxShadow:
-                            cell === "black"
-                              ? "inset 0 -3px 4px rgba(0,0,0,0.6), inset 0 2px 2px rgba(255,255,255,0.25), 0 3px 4px rgba(0,0,0,0.45)"
-                              : "inset 0 -3px 4px rgba(0,0,0,0.2), inset 0 2px 2px rgba(255,255,255,0.9), 0 3px 4px rgba(0,0,0,0.35)",
-                        }}
-                        className={`block h-[82%] w-[82%] rounded-full ${isLast ? "ring-2 ring-brand-600" : ""}`}
+                      <Disc3D
+                        className="h-[88%] w-[88%]"
+                        depth={6}
+                        tilt={3}
+                        edgeColor={cell === "black" ? "#05060a" : "#aab0ba"}
+                        faceBackground={
+                          cell === "black"
+                            ? "radial-gradient(circle at 32% 26%, #6b7280, #0b0d10 72%)"
+                            : "radial-gradient(circle at 32% 26%, #ffffff, #cfd3d8 75%)"
+                        }
+                        faceBoxShadow={`inset 0 -3px 4px rgba(0,0,0,${cell === "black" ? 0.6 : 0.2}), inset 0 2px 2px rgba(255,255,255,${
+                          cell === "black" ? 0.25 : 0.9
+                        })`}
+                        faceClassName={isLast ? "ring-2 ring-brand-600" : ""}
                       />
                     )}
                   </button>
