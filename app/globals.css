@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+:root {
+  /* 두뇌청춘 브랜드 컬러 — 따뜻하고 편안한 시니어 감성 */
+  --color-cream: #fdf6ec;
+  --color-paper: #fffaf2;
+  --color-sand: #f5e9d8;
+
+  --color-brand-50: #fff4e6;
+  --color-brand-100: #ffe4c2;
+  --color-brand-300: #f7b96a;
+  --color-brand-500: #ef8a3d;
+  --color-brand-600: #e07324;
+  --color-brand-700: #bc5a16;
+
+  --color-leaf-100: #e7f2e0;
+  --color-leaf-400: #8bb96a;
+  --color-leaf-500: #6fa24f;
+  --color-leaf-700: #4d7836;
+
+  --color-sky-100: #e4f1f6;
+  --color-sky-400: #7bb7cf;
+  --color-sky-500: #5a9cb7;
+
+  --color-berry-400: #d98a9a;
+  --color-berry-500: #c76c7f;
+
+  --color-ink-900: #2c241c;
+  --color-ink-700: #4a3f32;
+  --color-ink-500: #6f6252;
+  --color-ink-300: #a89a87;
+
+  --color-correct: #4d7836;
+  --color-incorrect: #b8472f;
+
+  --background: var(--color-cream);
+  --foreground: var(--color-ink-900);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-cream: var(--color-cream);
+  --color-paper: var(--color-paper);
+  --color-sand: var(--color-sand);
+
+  --color-brand-50: var(--color-brand-50);
+  --color-brand-100: var(--color-brand-100);
+  --color-brand-300: var(--color-brand-300);
+  --color-brand-500: var(--color-brand-500);
+  --color-brand-600: var(--color-brand-600);
+  --color-brand-700: var(--color-brand-700);
+
+  --color-leaf-100: var(--color-leaf-100);
+  --color-leaf-400: var(--color-leaf-400);
+  --color-leaf-500: var(--color-leaf-500);
+  --color-leaf-700: var(--color-leaf-700);
+
+  --color-sky-100: var(--color-sky-100);
+  --color-sky-400: var(--color-sky-400);
+  --color-sky-500: var(--color-sky-500);
+
+  --color-berry-400: var(--color-berry-400);
+  --color-berry-500: var(--color-berry-500);
+
+  --color-ink-900: var(--color-ink-900);
+  --color-ink-700: var(--color-ink-700);
+  --color-ink-500: var(--color-ink-500);
+  --color-ink-300: var(--color-ink-300);
+
+  --color-correct: var(--color-correct);
+  --color-incorrect: var(--color-incorrect);
+
+  --font-sans: var(--font-base);
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-base);
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+:root {
+  --font-base: "Apple SD Gothic Neo", "Pretendard Variable", "Malgun Gothic",
+    "Noto Sans KR", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a {
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-brand-600);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

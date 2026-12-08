@@ -1,0 +1,17 @@
+[
+  { "id": "mi-001", "name": "두부 한 모", "price": 1500, "emoji": "🧊" },
+  { "id": "mi-002", "name": "콩나물 한 봉지", "price": 2000, "emoji": "🥬" },
+  { "id": "mi-003", "name": "계란 한 판", "price": 6500, "emoji": "🥚" },
+  { "id": "mi-004", "name": "우유 한 팩", "price": 2800, "emoji": "🥛" },
+  { "id": "mi-005", "name": "식빵 한 봉지", "price": 3500, "emoji": "🍞" },
+  { "id": "mi-006", "name": "사과 세 알", "price": 4500, "emoji": "🍎" },
+  { "id": "mi-007", "name": "라면 한 봉지", "price": 1200, "emoji": "🍜" },
+  { "id": "mi-008", "name": "소금 한 봉지", "price": 1800, "emoji": "🧂" },
+  { "id": "mi-009", "name": "국수 한 묶음", "price": 2500, "emoji": "🍝" },
+  { "id": "mi-010", "name": "배추 한 포기", "price": 5000, "emoji": "🥬" },
+  { "id": "mi-011", "name": "김 한 봉지", "price": 3200, "emoji": "🍙" },
+  { "id": "mi-012", "name": "참기름 한 병", "price": 8500, "emoji": "🫙" },
+  { "id": "mi-013", "name": "커피 믹스 한 통", "price": 7000, "emoji": "☕" },
+  { "id": "mi-014", "name": "양말 한 켤레", "price": 3000, "emoji": "🧦" },
+  { "id": "mi-015", "name": "손수건 한 장", "price": 2200, "emoji": "🧻" }
+]

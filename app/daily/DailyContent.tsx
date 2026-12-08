@@ -1,0 +1,78 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import Button from "@/components/common/Button";
+import { getDailyRecommendations } from "@/data/daily";
+import { todayKey, formatKoreanDate } from "@/lib/date";
+import { loadRecordStore, getTodayActivities } from "@/lib/storage";
+import type { RecordStore } from "@/lib/types";
+
+export default function DailyContent() {
+  const [dateKey, setDateKey] = useState<string | null>(null);
+  const [store, setStore] = useState<RecordStore | null>(null);
+
+  // 날짜와 LocalStorage 기록은 서버에는 없으므로 마운트 후 클라이언트에서만 읽는다.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setDateKey(todayKey());
+    setStore(loadRecordStore());
+  }, []);
+
+  if (!dateKey || !store) {
+    return <p className="text-ink-500">오늘의 추천을 준비하고 있어요...</p>;
+  }
+
+  const recommendations = getDailyRecommendations(dateKey, 3);
+  const todayActivities = getTodayActivities(store, dateKey);
+  const completedIds = new Set(todayActivities.map((a) => a.gameId));
+
+  return (
+    <div>
+      <p className="text-lg font-semibold text-brand-600">{formatKoreanDate(dateKey)}</p>
+      <h1 className="mt-1 text-3xl font-extrabold text-ink-900 sm:text-4xl">오늘의 두뇌활동</h1>
+      <p className="mt-2 text-lg text-ink-700">
+        매일 추천 게임이 바뀝니다. 오늘 추천하는 3가지 활동을 만나보세요.
+      </p>
+
+      <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl bg-sand p-4">
+        <span className="text-lg font-bold text-ink-900">
+          오늘 완료: {completedIds.size} / {recommendations.length}
+        </span>
+        <span className="text-lg text-ink-700">연속 참여일: {store.streak.current}일</span>
+      </div>
+
+      <div className="mt-6 grid gap-4 sm:grid-cols-3">
+        {recommendations.map((game, i) => {
+          const done = completedIds.has(game.id);
+          return (
+            <Link
+              key={game.id}
+              href={game.href}
+              className={`flex flex-col gap-2 rounded-2xl border p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${
+                done ? "border-leaf-400 bg-leaf-100" : "border-brand-100 bg-white"
+              }`}
+            >
+              <span className="text-sm font-bold text-ink-500">오늘의 활동 {i + 1}</span>
+              <span className="text-2xl">{game.emoji}</span>
+              <span className="text-xl font-bold text-ink-900">{game.title}</span>
+              <span className="text-base text-ink-700">{game.shortDescription}</span>
+              <span className={`mt-1 text-base font-semibold ${done ? "text-leaf-700" : "text-brand-600"}`}>
+                {done ? "완료했어요 ✅" : "시작하기 →"}
+              </span>
+            </Link>
+          );
+        })}
+      </div>
+
+      <div className="mt-8 flex flex-wrap gap-3">
+        <Link href="/record">
+          <Button variant="secondary">나의 기록 보기</Button>
+        </Link>
+        <Link href="/">
+          <Button variant="ghost">전체 게임 보기</Button>
+        </Link>
+      </div>
+    </div>
+  );
+}

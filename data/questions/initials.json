@@ -1,0 +1,17 @@
+[
+  { "id": "iq-001", "initials": "ㅂㄴㄴ", "hint": "노란색 껍질을 벗겨 먹는 달콤한 과일", "answer": "바나나", "difficulty": "easy" },
+  { "id": "iq-002", "initials": "ㄴㅇ", "hint": "저녁에 하늘이 붉게 물드는 아름다운 모습", "answer": "노을", "difficulty": "normal" },
+  { "id": "iq-003", "initials": "ㄷㅊ", "hint": "둥글고 빨갛게 익는 가을철 열매", "answer": "대추", "difficulty": "normal" },
+  { "id": "iq-004", "initials": "ㄱㄴ", "hint": "여름날 더위를 피해 쉬어가는 나무 아래 자리", "answer": "그늘", "difficulty": "easy" },
+  { "id": "iq-005", "initials": "ㅎㄴㅂㄹ", "hint": "겨울에 서쪽에서 차갑게 불어오는 바람", "answer": "하늬바람", "difficulty": "hard" },
+  { "id": "iq-006", "initials": "ㅅㅈ", "hint": "옛날 동네마다 있던, 물건을 사고파는 곳", "answer": "시장", "difficulty": "easy" },
+  { "id": "iq-007", "initials": "ㅎㅊ", "hint": "찻잎을 우려 만든 붉은빛의 따뜻한 차", "answer": "홍차", "difficulty": "normal" },
+  { "id": "iq-008", "initials": "ㄱㄱㅁ", "hint": "가을에 캐는, 구워 먹으면 더 달콤한 뿌리채소", "answer": "고구마", "difficulty": "easy" },
+  { "id": "iq-009", "initials": "ㅌㅂ", "hint": "집 마당 한쪽에서 채소를 기르는 작은 밭", "answer": "텃밭", "difficulty": "normal" },
+  { "id": "iq-010", "initials": "ㅅㅅ", "hint": "둘이 양쪽에 앉아 번갈아 오르내리는 놀이기구", "answer": "시소", "difficulty": "easy" },
+  { "id": "iq-011", "initials": "ㄱㄹ", "hint": "옛날 부엌에서 쓰던 휴대용 석유 화로", "answer": "곤로", "difficulty": "hard" },
+  { "id": "iq-012", "initials": "ㅁㅇ", "hint": "밤하늘에 둥글고 환하게 뜨는 보름달", "answer": "만월", "difficulty": "hard" },
+  { "id": "iq-013", "initials": "ㄱㄹㅉ", "hint": "달걀을 풀어 그릇에 쪄낸 부드러운 반찬", "answer": "계란찜", "difficulty": "normal" },
+  { "id": "iq-014", "initials": "ㅇㅊㅂ", "hint": "옛날 동네를 돌며 편지와 소식을 전하던 사람", "answer": "우체부", "difficulty": "normal" },
+  { "id": "iq-015", "initials": "ㅋㅍ", "hint": "아침에 즐겨 마시는 쌉쌀하고 향긋한 음료", "answer": "커피", "difficulty": "easy" }
+]
