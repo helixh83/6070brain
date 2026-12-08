@@ -187,23 +187,4 @@ test.describe("브레인 게임 스모크 테스트", () => {
     expect(errors).toEqual([]);
   });
 
-  test("계산력: 잔돈 계산 - 5문제를 끝까지 완료한다", async ({ page }) => {
-    const errors = collectConsoleErrors(page);
-    await page.goto("/calculation/money-game");
-    await startGame(page);
-    await playTextQuiz(page, 5);
-
-    await expect(page.getByText("결과", { exact: true })).toBeVisible();
-    expect(errors).toEqual([]);
-  });
-
-  test("추억의 놀이터: 추억 퀴즈 - 5문제를 끝까지 완료한다", async ({ page }) => {
-    const errors = collectConsoleErrors(page);
-    await page.goto("/retro/retro-quiz");
-    await startGame(page);
-    await playChoiceQuiz(page, 5);
-
-    await expect(page.getByText("결과", { exact: true })).toBeVisible();
-    expect(errors).toEqual([]);
-  });
 });

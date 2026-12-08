@@ -8,11 +8,11 @@ import type { GameCategory } from "@/lib/types";
 export const metadata: Metadata = {
   title: "두뇌청춘 - 무료 두뇌게임",
   description:
-    "회원가입 없이 바로 시작하는 무료 두뇌게임. 기억력, 집중력, 언어력, 계산력 게임과 추억의 퀴즈를 매일 즐겨보세요.",
+    "회원가입 없이 바로 시작하는 무료 두뇌게임. 기억력, 집중력, 언어력 게임을 매일 즐겨보세요.",
   alternates: { canonical: "/" },
 };
 
-const CATEGORY_ORDER: GameCategory[] = ["memory", "focus", "language", "calculation", "retro"];
+const CATEGORY_ORDER: GameCategory[] = ["retro", "memory", "focus", "language"];
 
 export default function HomePage() {
   return (
@@ -32,9 +32,6 @@ export default function HomePage() {
           </Link>
           <Link href="/memory/number-memory">
             <Button variant="secondary">기억력 게임하기</Button>
-          </Link>
-          <Link href="/retro/retro-quiz">
-            <Button variant="secondary">추억의 퀴즈 풀기</Button>
           </Link>
         </div>
       </section>
