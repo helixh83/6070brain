@@ -113,3 +113,12 @@ export function getRecentActivities(store: RecordStore, days: string[]): Activit
 export function getBestScore(store: RecordStore, gameId: string): number {
   return store.bestScores[gameId] ?? 0;
 }
+
+/** 시간으로 기록하는 게임(recordType: "time")의 최고 기록(가장 짧은 시간, 초)을 구한다. */
+export function getBestTime(store: RecordStore, gameId: string): number | null {
+  const durations = store.activities
+    .filter((a) => a.gameId === gameId && a.success)
+    .map((a) => a.duration);
+  if (durations.length === 0) return null;
+  return Math.min(...durations);
+}

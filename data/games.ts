@@ -50,6 +50,7 @@ export const GAMES: GameMeta[] = [
     href: "/focus/find-difference",
     emoji: "🔍",
     seoKeyword: "다른 그림 찾기",
+    recordType: "time",
   },
   {
     id: "different-letter",

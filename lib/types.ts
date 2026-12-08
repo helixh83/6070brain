@@ -12,6 +12,10 @@ export interface GameMeta {
   href: string;
   emoji: string;
   seoKeyword: string;
+  /** 기록 화면에 "점수" 대신 "시간"으로 보여줄 게임인지. 점수가 항상 고정값이고
+   *  실제로는 얼마나 빨리 끝냈는지가 중요한 게임(예: 다른 그림 찾기)에 사용한다.
+   *  생략하면 "score"로 취급한다. */
+  recordType?: "score" | "time";
 }
 
 export interface ActivityRecord {

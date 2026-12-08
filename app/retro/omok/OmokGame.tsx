@@ -213,11 +213,7 @@ export default function OmokGame() {
                         depth={6}
                         tilt={3}
                         edgeColor={cell === "black" ? "#05060a" : "#aab0ba"}
-                        faceBackground={
-                          cell === "black"
-                            ? "radial-gradient(circle at 32% 26%, #6b7280, #0b0d10 72%)"
-                            : "radial-gradient(circle at 32% 26%, #ffffff, #cfd3d8 75%)"
-                        }
+                        faceBackground={cell === "black" ? "#111317" : "#f5f5f5"}
                         faceBoxShadow={`inset 0 -3px 4px rgba(0,0,0,${cell === "black" ? 0.6 : 0.2}), inset 0 2px 2px rgba(255,255,255,${
                           cell === "black" ? 0.25 : 0.9
                         })`}

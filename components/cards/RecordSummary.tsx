@@ -1,10 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { loadRecordStore, getTodayActivities, getRecentActivities } from "@/lib/storage";
+import { loadRecordStore, getTodayActivities, getRecentActivities, getBestTime } from "@/lib/storage";
 import { lastNDays, todayKey } from "@/lib/date";
+import { formatDuration } from "@/lib/scoring";
 import { getGameById } from "@/data/games";
 import type { RecordStore } from "@/lib/types";
+
+function isTimeRecordGame(gameId: string): boolean {
+  return getGameById(gameId)?.recordType === "time";
+}
 
 export default function RecordSummary() {
   const [store, setStore] = useState<RecordStore | null>(null);
@@ -27,7 +32,9 @@ export default function RecordSummary() {
   const todayActivities = getTodayActivities(store, today);
   const week = lastNDays(7);
   const weekActivities = getRecentActivities(store, week);
-  const todayScoreSum = todayActivities.reduce((sum, a) => sum + a.score, 0);
+  const todayScoreSum = todayActivities
+    .filter((a) => !isTimeRecordGame(a.gameId))
+    .reduce((sum, a) => sum + a.score, 0);
 
   return (
     <div className="grid gap-4 sm:grid-cols-3">
@@ -45,6 +52,7 @@ export default function RecordSummary() {
           <ul className="space-y-2">
             {weekActivities.slice(0, 10).map((a, i) => {
               const game = getGameById(a.gameId);
+              const isTime = isTimeRecordGame(a.gameId);
               return (
                 <li
                   key={`${a.gameId}-${a.playedAt}-${i}`}
@@ -54,7 +62,7 @@ export default function RecordSummary() {
                     {game?.emoji} {game?.title ?? a.gameId}
                   </span>
                   <span className="text-ink-500">
-                    {a.playedAt} · {a.score}점
+                    {a.playedAt} · {isTime ? formatDuration(a.duration) : `${a.score}점`}
                   </span>
                 </li>
               );
@@ -64,13 +72,15 @@ export default function RecordSummary() {
       </div>
 
       <div className="col-span-full rounded-2xl border border-brand-100 bg-white p-5 sm:p-6">
-        <p className="mb-3 text-lg font-bold text-ink-900">게임별 최고 점수</p>
+        <p className="mb-3 text-lg font-bold text-ink-900">게임별 최고 기록</p>
         {Object.keys(store.bestScores).length === 0 ? (
-          <p className="text-ink-500">아직 최고 점수가 없어요.</p>
+          <p className="text-ink-500">아직 최고 기록이 없어요.</p>
         ) : (
           <ul className="grid gap-2 sm:grid-cols-2">
             {Object.entries(store.bestScores).map(([gameId, score]) => {
               const game = getGameById(gameId);
+              const isTime = isTimeRecordGame(gameId);
+              const bestTime = isTime ? getBestTime(store, gameId) : null;
               return (
                 <li
                   key={gameId}
@@ -79,7 +89,9 @@ export default function RecordSummary() {
                   <span className="font-semibold text-ink-700">
                     {game?.emoji} {game?.title ?? gameId}
                   </span>
-                  <span className="font-bold text-brand-700">{score}점</span>
+                  <span className="font-bold text-brand-700">
+                    {isTime ? `최고 기록 ${formatDuration(bestTime ?? 0)}` : `${score}점`}
+                  </span>
                 </li>
               );
             })}

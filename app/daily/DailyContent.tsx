@@ -6,7 +6,14 @@ import Button from "@/components/common/Button";
 import { getDailyRecommendations } from "@/data/daily";
 import { todayKey, formatKoreanDate } from "@/lib/date";
 import { loadRecordStore, getTodayActivities } from "@/lib/storage";
+import { getGameById } from "@/data/games";
 import type { RecordStore } from "@/lib/types";
+
+function sumScore(activities: { gameId: string; score: number }[]): number {
+  return activities
+    .filter((a) => getGameById(a.gameId)?.recordType !== "time")
+    .reduce((sum, a) => sum + a.score, 0);
+}
 
 export default function DailyContent() {
   const [dateKey, setDateKey] = useState<string | null>(null);
@@ -32,8 +39,8 @@ export default function DailyContent() {
   const yesterdayKey = todayKey(yesterday);
   const yesterdayActivities = getTodayActivities(store, yesterdayKey);
 
-  const todayScore = todayActivities.reduce((sum, a) => sum + a.score, 0);
-  const yesterdayScore = yesterdayActivities.reduce((sum, a) => sum + a.score, 0);
+  const todayScore = sumScore(todayActivities);
+  const yesterdayScore = sumScore(yesterdayActivities);
   const hasYesterdayRecord = yesterdayActivities.length > 0;
   const scoreDiff = todayScore - yesterdayScore;
   const countDiff = todayActivities.length - yesterdayActivities.length;

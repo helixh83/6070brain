@@ -272,14 +272,12 @@ export default function JanggiGame() {
                         shape="hex"
                         depth={7}
                         tilt={3}
-                        edgeColor={cell.color === "blue" ? "#052e16" : "#4c0a0a"}
-                        faceBackground={
-                          cell.color === "blue"
-                            ? "radial-gradient(circle at 32% 26%, #86efac, #14532d 78%)"
-                            : "radial-gradient(circle at 32% 26%, #fda4af, #7f1d1d 78%)"
-                        }
-                        faceBoxShadow="inset 0 -4px 5px rgba(0,0,0,0.4), inset 0 2px 2px rgba(255,255,255,0.5)"
-                        faceClassName="font-brush-hanja text-xl text-white sm:text-2xl"
+                        edgeColor="#d8c9a3"
+                        faceBackground="#f8f1dc"
+                        faceBoxShadow="inset 0 -3px 4px rgba(0,0,0,0.15), inset 0 2px 2px rgba(255,255,255,0.8)"
+                        faceClassName={`font-brush-hanja text-xl sm:text-2xl ${
+                          cell.color === "blue" ? "text-emerald-700" : "text-red-700"
+                        }`}
                         glow={
                           isSelected
                             ? "var(--color-brand-600)"
