@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import GameHeader from "@/components/game/GameHeader";
+import GamePageLayout from "@/components/game/GamePageLayout";
 import ProverbQuizGame from "./ProverbQuizGame";
 
 export const metadata: Metadata = {
@@ -15,18 +15,16 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
-      <GameHeader title="속담 완성하기" description="익숙한 속담의 빈칸을 선택지에서 골라 완성해보세요." />
+    <GamePageLayout
+      title="속담 완성하기"
+      description="익숙한 속담의 빈칸을 선택지에서 골라 완성해보세요."
+      instructions={[
+        "난이도를 선택하고 게임을 시작합니다.",
+        "빈칸에 들어갈 말을 선택지에서 고릅니다.",
+        "정답과 간단한 해설을 확인하고 다음 문제로 넘어갑니다.",
+      ]}
+    >
       <ProverbQuizGame />
-
-      <section className="mt-10 border-t border-sand pt-6 text-ink-700">
-        <h2 className="text-xl font-bold text-ink-900">게임 방법</h2>
-        <ol className="mt-2 list-decimal space-y-1 pl-5">
-          <li>난이도를 선택하고 게임을 시작합니다.</li>
-          <li>빈칸에 들어갈 말을 선택지에서 고릅니다.</li>
-          <li>정답과 간단한 해설을 확인하고 다음 문제로 넘어갑니다.</li>
-        </ol>
-      </section>
-    </div>
+    </GamePageLayout>
   );
 }

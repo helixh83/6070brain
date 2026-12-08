@@ -212,18 +212,20 @@ export default function MahjongGame() {
     <div>
       {status === "READY" && (
         <div>
-          <DifficultySelector options={DIFFICULTY_OPTIONS} value={difficulty} onChange={setDifficulty} />
-          {bestForDifficulty !== null && (
-            <p className="mb-4 text-base font-bold text-brand-600">
-              이 난이도 최고기록: {formatClock(bestForDifficulty)}
-            </p>
-          )}
           <Button
             onClick={startGame}
-            className="mt-2 min-h-20 w-full text-2xl shadow-lg shadow-brand-600/30 sm:w-auto sm:min-w-72"
+            className="min-h-20 w-full text-2xl shadow-lg shadow-brand-600/30 sm:w-auto sm:min-w-72"
           >
             게임 시작
           </Button>
+          <div className="mt-6">
+            <DifficultySelector options={DIFFICULTY_OPTIONS} value={difficulty} onChange={setDifficulty} />
+            {bestForDifficulty !== null && (
+              <p className="mt-4 text-base font-bold text-brand-600">
+                이 난이도 최고기록: {formatClock(bestForDifficulty)}
+              </p>
+            )}
+          </div>
         </div>
       )}
 

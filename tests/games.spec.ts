@@ -101,20 +101,39 @@ test.describe("브레인 게임 스모크 테스트", () => {
     expect(errors).toEqual([]);
   });
 
-  test("기억력: 숫자 기억하기 - 3라운드를 끝까지 완료한다", async ({ page }) => {
+  test("기억력: 숫자 기억하기 - 자릿수를 높여가다가 틀리면 결과가 나온다", async ({ page }) => {
     const errors = collectConsoleErrors(page);
     await page.goto("/memory/number-memory");
     await startGame(page);
 
-    for (let round = 0; round < 3; round++) {
-      await expect(page.locator("span.h-16").first()).toBeVisible({ timeout: 10_000 });
-      const digitCount = await page.locator("span.h-16").count();
-      await expect(page.getByRole("button", { name: "정답 확인" })).toBeVisible({ timeout: 10_000 });
-      const zeroButton = page.getByRole("button", { name: "0", exact: true });
-      for (let i = 0; i < digitCount; i++) {
-        await zeroButton.click();
+    async function readDigits(): Promise<number[]> {
+      const spans = page.locator("span.bg-brand-100");
+      await spans.first().waitFor({ timeout: 10_000 });
+      const texts = await spans.allTextContents();
+      return texts.map((t) => Number(t));
+    }
+
+    async function answer(digits: number[]) {
+      await expect(page.getByRole("button", { name: "정답 확인" })).toBeVisible({ timeout: 15_000 });
+      for (const d of digits) {
+        await page.getByRole("button", { name: String(d), exact: true }).click();
       }
       await page.getByRole("button", { name: "정답 확인" }).click();
+    }
+
+    // 두 레벨은 정답을 맞혀 자릿수를 올린다.
+    for (let round = 0; round < 2; round++) {
+      const digits = await readDigits();
+      await answer(digits);
+      await page.waitForTimeout(1000);
+    }
+
+    // 다음 레벨은 일부러 두 번 틀려 게임을 종료시킨다.
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const digits = await readDigits();
+      const wrong = digits.map((d) => (d + 1) % 10);
+      await answer(wrong);
+      await page.waitForTimeout(1000);
     }
 
     await expect(page.getByText("결과", { exact: true })).toBeVisible();

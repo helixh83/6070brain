@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import GameHeader from "@/components/game/GameHeader";
+import GamePageLayout from "@/components/game/GamePageLayout";
 import DifferentLetterGame from "./DifferentLetterGame";
 
 export const metadata: Metadata = {
@@ -16,19 +16,17 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
-      <GameHeader title="다른 글자 찾기" description="비슷한 글자들 사이에서 다른 글자를 찾아보세요." />
+    <GamePageLayout
+      title="다른 글자 찾기"
+      description="비슷한 글자들 사이에서 다른 글자를 찾아보세요."
+      instructions={[
+        "난이도를 선택하고 게임을 시작합니다.",
+        "화면에 가득한 글자들을 살펴봅니다.",
+        "다른 글자 하나를 찾아 눌러보세요.",
+        "시간제한은 없으니 천천히 찾아보셔도 괜찮습니다.",
+      ]}
+    >
       <DifferentLetterGame />
-
-      <section className="mt-10 border-t border-sand pt-6 text-ink-700">
-        <h2 className="text-xl font-bold text-ink-900">게임 방법</h2>
-        <ol className="mt-2 list-decimal space-y-1 pl-5">
-          <li>난이도를 선택하고 게임을 시작합니다.</li>
-          <li>화면에 가득한 글자들을 살펴봅니다.</li>
-          <li>다른 글자 하나를 찾아 눌러보세요.</li>
-          <li>시간제한은 없으니 천천히 찾아보셔도 괜찮습니다.</li>
-        </ol>
-      </section>
-    </div>
+    </GamePageLayout>
   );
 }

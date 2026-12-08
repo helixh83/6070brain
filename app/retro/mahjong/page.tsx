@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import GameHeader from "@/components/game/GameHeader";
+import GamePageLayout from "@/components/game/GamePageLayout";
 import MahjongGame from "./MahjongGame";
 
 export const metadata: Metadata = {
@@ -17,20 +17,18 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
-      <GameHeader title="오늘의 마작" description="같은 그림의 패 두 개를 찾아 모두 제거해보세요." />
+    <GamePageLayout
+      title="오늘의 마작"
+      description="같은 그림의 패 두 개를 찾아 모두 제거해보세요."
+      instructions={[
+        "난이도를 선택하고 게임을 시작합니다.",
+        "다른 패에 가려지지 않고, 좌우 중 한쪽이 비어 있는 패만 선택할 수 있습니다.",
+        "같은 그림의 패 두 개를 차례로 누르면 함께 사라집니다.",
+        "모든 패를 제거하면 걸린 시간과 함께 결과가 저장됩니다.",
+        "막막할 때는 힌트, 되돌리기, 패 다시 섞기를 이용해보세요.",
+      ]}
+    >
       <MahjongGame />
-
-      <section className="mt-10 border-t border-sand pt-6 text-ink-700">
-        <h2 className="text-xl font-bold text-ink-900">게임 방법</h2>
-        <ol className="mt-2 list-decimal space-y-1 pl-5">
-          <li>난이도를 선택하고 게임을 시작합니다.</li>
-          <li>다른 패에 가려지지 않고, 좌우 중 한쪽이 비어 있는 패만 선택할 수 있습니다.</li>
-          <li>같은 그림의 패 두 개를 차례로 누르면 함께 사라집니다.</li>
-          <li>모든 패를 제거하면 걸린 시간과 함께 결과가 저장됩니다.</li>
-          <li>막막할 때는 힌트, 되돌리기, 패 다시 섞기를 이용해보세요.</li>
-        </ol>
-      </section>
-    </div>
+    </GamePageLayout>
   );
 }
