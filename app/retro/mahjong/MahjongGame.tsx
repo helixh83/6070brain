@@ -282,19 +282,26 @@ export default function MahjongGame() {
                     }}
                     className={`flex aspect-square items-center justify-center rounded-lg border-2 p-0.5 shadow-sm transition ${
                       wrong
-                        ? "border-incorrect bg-incorrect/10"
+                        ? "border-incorrect bg-incorrect/10 cursor-pointer"
                         : hinted
-                          ? "border-correct bg-correct/10"
+                          ? "border-correct bg-correct/10 cursor-pointer"
                           : selected
-                            ? "border-brand-600 bg-brand-100"
+                            ? "border-brand-600 bg-brand-100 cursor-pointer"
                             : free
-                              ? "border-brand-300 bg-white hover:bg-brand-50"
-                              : "border-ink-200 bg-ink-100 opacity-70"
+                              ? "border-brand-300 bg-white hover:bg-brand-50 cursor-pointer"
+                              : "border-ink-300 bg-ink-400/40 cursor-not-allowed"
                     }`}
-                    aria-label={faceId ? getTileFace(faceId).label : "패"}
+                    aria-label={`${faceId ? getTileFace(faceId).label : "패"}${free ? "" : " (선택할 수 없음)"}`}
+                    aria-disabled={!free}
                     data-free={free}
                   >
-                    {faceId && <MahjongTileFace faceId={faceId} className="h-full w-full" />}
+                    {faceId && (
+                      <MahjongTileFace
+                        faceId={faceId}
+                        className="h-full w-full"
+                        style={free ? undefined : { filter: "grayscale(0.6) brightness(0.65)" }}
+                      />
+                    )}
                   </button>
                 );
               })}

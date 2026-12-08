@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { getTileFace } from "@/lib/games/mahjong/tileFaces";
 
 /** 3x3 격자 위의 표준 점 배치 좌표. 원/조 패의 숫자(1~9)를 전통 도안처럼 배치한다. */
@@ -41,10 +42,18 @@ function SuitGlyphs({ count, color, shape }: { count: number; color: string; sha
   );
 }
 
-export default function MahjongTileFace({ faceId, className }: { faceId: string; className?: string }) {
+export default function MahjongTileFace({
+  faceId,
+  className,
+  style,
+}: {
+  faceId: string;
+  className?: string;
+  style?: CSSProperties;
+}) {
   const face = getTileFace(faceId);
   return (
-    <svg viewBox="0 0 100 100" className={className} role="img" aria-hidden="true">
+    <svg viewBox="0 0 100 100" className={className} style={style} role="img" aria-hidden="true">
       <rect x="2" y="2" width="96" height="96" rx="10" fill="#fffaf0" stroke="#d6cdbb" strokeWidth="3" />
 
       {face.suit === "circle" && <SuitGlyphs count={face.value ?? 1} color={face.color} shape="circle" />}
