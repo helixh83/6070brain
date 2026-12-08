@@ -172,28 +172,44 @@ export default function OmokGame() {
           </div>
 
           <div
-            className="board-wood mx-auto aspect-square w-full max-w-[42rem] rounded-xl border border-[#8b5e34]/50 p-2"
-            style={{
-              display: "grid",
-              gridTemplateColumns: `repeat(${BOARD_SIZE}, 1fr)`,
-              gridTemplateRows: `repeat(${BOARD_SIZE}, 1fr)`,
-              gap: "1px",
-            }}
+            className="board-wood relative mx-auto aspect-square w-full max-w-[52rem] rounded-xl border border-[#8b5e34]/50"
+            style={{ padding: "4.5%" }}
           >
+            {/* 바둑판처럼 선과 선이 만나는 교차점에 돌을 올려놓으므로, 칸이 아니라 눈금선을 그린다. */}
+            <svg
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 h-full w-full"
+            >
+              {Array.from({ length: BOARD_SIZE }, (_, i) => {
+                const pos = (i / (BOARD_SIZE - 1)) * 100;
+                return (
+                  <g key={i}>
+                    <line x1={pos} y1={0} x2={pos} y2={100} stroke="#5c3d1f" strokeWidth="0.25" vectorEffect="non-scaling-stroke" />
+                    <line x1={0} y1={pos} x2={100} y2={pos} stroke="#5c3d1f" strokeWidth="0.25" vectorEffect="non-scaling-stroke" />
+                  </g>
+                );
+              })}
+            </svg>
+
             {board.flatMap((rowCells, row) =>
               rowCells.map((cell, col) => {
                 const isLast = lastMove?.row === row && lastMove?.col === col;
+                const left = (col / (BOARD_SIZE - 1)) * 100;
+                const top = (row / (BOARD_SIZE - 1)) * 100;
                 return (
                   <button
                     key={`${row}-${col}`}
                     onClick={() => handleCellClick(row, col)}
                     disabled={turn !== "human" || thinking || cell !== null}
-                    className="relative flex items-center justify-center border border-[#8b5e34]/25 disabled:cursor-default"
+                    className="absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center disabled:cursor-default"
+                    style={{ left: `${left}%`, top: `${top}%`, width: "clamp(1rem, 6%, 2.2rem)", height: "clamp(1rem, 6%, 2.2rem)" }}
                     aria-label={cell ? `${row + 1}행 ${col + 1}열, ${cell === "black" ? "검은 돌" : "흰 돌"}` : `${row + 1}행 ${col + 1}열에 돌 놓기`}
                   >
                     {cell && (
                       <Disc3D
-                        className="h-[78%] w-[78%]"
+                        className="h-[88%] w-[88%]"
                         depth={6}
                         tilt={3}
                         edgeColor={cell === "black" ? "#05060a" : "#aab0ba"}
