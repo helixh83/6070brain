@@ -7,7 +7,15 @@ import GameResultCard from "@/components/game/GameResultCard";
 import { useGameRecord } from "@/hooks/useGameRecord";
 import { getGameById, GAMES } from "@/data/games";
 import { formatClock } from "@/lib/scoring";
-import { boardSize, buildLayout, blockedReason, isFree, type TilePosition } from "@/lib/games/mahjong/layout";
+import {
+  boardSize,
+  buildLayout,
+  blockedReason,
+  isFree,
+  SHAPE_BY_DIFFICULTY,
+  SHAPE_LABELS,
+  type TilePosition,
+} from "@/lib/games/mahjong/layout";
 import { buildSolvableDeal } from "@/lib/games/mahjong/deal";
 import { loadBestTimes, saveBestTimeIfBetter } from "@/lib/games/mahjong/bestTime";
 import { getTileFace } from "@/lib/games/mahjong/tileFaces";
@@ -15,11 +23,17 @@ import MahjongTileFace from "@/components/game/MahjongTileFace";
 import { extrudeShadow } from "@/lib/ui/pieceDepth";
 import type { Difficulty, GameStatus } from "@/lib/types";
 
-const DIFFICULTY_OPTIONS: DifficultyOption[] = [
-  { value: "easy", label: "쉬움", helper: "패 40장 · 2층" },
-  { value: "normal", label: "보통", helper: "패 62장 · 2층" },
-  { value: "hard", label: "어려움", helper: "패 74장 · 3층" },
-];
+const DIFFICULTY_LABELS: Record<Difficulty, string> = { easy: "쉬움", normal: "보통", hard: "어려움" };
+
+const DIFFICULTY_OPTIONS: DifficultyOption[] = (["easy", "normal", "hard"] as const).map((value) => {
+  const positions = buildLayout(value);
+  const layers = new Set(positions.map((p) => p.layer)).size;
+  return {
+    value,
+    label: DIFFICULTY_LABELS[value],
+    helper: `${SHAPE_LABELS[SHAPE_BY_DIFFICULTY[value]]} · 패 ${positions.length}장 · ${layers}층`,
+  };
+});
 
 function findMatchablePair(
   positions: TilePosition[],
@@ -65,12 +79,18 @@ export default function MahjongGame() {
     null
   );
   const startedAt = useRef<number>(0);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   const [bestTimes, setBestTimes] = useState<Partial<Record<Difficulty, number>>>({});
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setBestTimes(loadBestTimes());
+  }, [status]);
+
+  // 게임을 시작하면 보드가 화면 아래로 잘려 보이지 않도록 보드 영역으로 스크롤해준다.
+  useEffect(() => {
+    if (status === "PLAYING") panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [status]);
 
   useEffect(() => {
@@ -232,7 +252,7 @@ export default function MahjongGame() {
       )}
 
       {status === "PLAYING" && (
-        <div className="rounded-2xl border border-brand-100 bg-white p-4 sm:p-6">
+        <div ref={panelRef} className="scroll-mt-6 rounded-2xl border border-brand-100 bg-white p-4 sm:p-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <p className="text-2xl font-extrabold text-brand-700" aria-live="polite">
               ⏱ {formatClock(elapsed)}
