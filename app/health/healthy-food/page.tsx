@@ -3,6 +3,11 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "두뇌건강 식생활",
   description: "균형 잡힌 식사, 채소와 과일, 단백질, 수분 섭취 등 두뇌건강에 도움이 되는 식생활 정보를 소개합니다.",
+  openGraph: {
+    title: "두뇌건강 식생활",
+    description: "균형 잡힌 식사, 채소와 과일, 단백질, 수분 섭취 등 두뇌건강에 도움이 되는 식생활 정보를 소개합니다.",
+    url: "/health/healthy-food",
+  },
   alternates: { canonical: "/health/healthy-food" },
 };
 

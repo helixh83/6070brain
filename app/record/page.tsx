@@ -15,6 +15,10 @@ export default function RecordPage() {
       <p className="mt-2 text-lg text-ink-700">
         지금 사용 중인 브라우저에 저장된 나의 활동 기록입니다.
       </p>
+      <p className="mt-2 rounded-xl bg-sky-100 p-4 text-base text-ink-700">
+        게임 점수는 이용 기록을 보여주는 수치이며, 인지능력이나 치매 위험도를 판단하는 지표가
+        아닙니다.
+      </p>
       <div className="mt-6">
         <RecordSummary />
       </div>

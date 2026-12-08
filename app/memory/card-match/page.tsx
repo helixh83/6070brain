@@ -6,6 +6,11 @@ export const metadata: Metadata = {
   title: "무료 카드 짝 맞추기 | 오늘의 기억력 게임",
   description:
     "뒤집힌 카드 중 같은 그림 두 장을 찾는 무료 기억력 게임입니다. 로그인 없이 바로 즐길 수 있습니다.",
+  openGraph: {
+    title: "무료 카드 짝 맞추기 | 오늘의 기억력 게임",
+    description: "뒤집힌 카드 중 같은 그림 두 장을 찾는 무료 기억력 게임입니다. 로그인 없이 바로 즐길 수 있습니다.",
+    url: "/memory/card-match",
+  },
   alternates: { canonical: "/memory/card-match" },
 };
 

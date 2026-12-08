@@ -1,5 +1,19 @@
 @import "tailwindcss";
 
+/*
+Pretendard Variable
+Copyright (c) 2021 Kil Hyung-jin, with Reserved Font Name Pretendard.
+https://github.com/orioncactus/pretendard — SIL Open Font License 1.1
+자체 호스팅(공식 CDN 미사용)으로 외부 네트워크 의존 없이 폰트를 제공한다.
+*/
+@font-face {
+  font-family: "Pretendard Variable";
+  font-weight: 45 920;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/PretendardVariable.woff2") format("woff2-variations");
+}
+
 :root {
   /* 두뇌청춘 브랜드 컬러 — 따뜻하고 편안한 시니어 감성 */
   --color-cream: #fdf6ec;
@@ -83,13 +97,14 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-base);
-  font-size: 18px;
+  font-size: 20px;
   line-height: 1.6;
 }
 
 :root {
-  --font-base: "Apple SD Gothic Neo", "Pretendard Variable", "Malgun Gothic",
-    "Noto Sans KR", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-base: "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo",
+    "Malgun Gothic", "Noto Sans KR", -apple-system, BlinkMacSystemFont,
+    system-ui, sans-serif;
 }
 
 * {

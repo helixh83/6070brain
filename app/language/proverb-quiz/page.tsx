@@ -5,6 +5,11 @@ import ProverbQuizGame from "./ProverbQuizGame";
 export const metadata: Metadata = {
   title: "무료 속담 퀴즈 | 오늘의 언어력 게임",
   description: "익숙한 속담의 빈칸을 채워보는 무료 언어력 게임입니다. 로그인 없이 바로 즐길 수 있습니다.",
+  openGraph: {
+    title: "무료 속담 퀴즈 | 오늘의 언어력 게임",
+    description: "익숙한 속담의 빈칸을 채워보는 무료 언어력 게임입니다. 로그인 없이 바로 즐길 수 있습니다.",
+    url: "/language/proverb-quiz",
+  },
   alternates: { canonical: "/language/proverb-quiz" },
 };
 

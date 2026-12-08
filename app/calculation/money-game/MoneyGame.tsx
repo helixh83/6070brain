@@ -15,19 +15,22 @@ interface MoneyItem {
   name: string;
   price: number;
   emoji: string;
+  difficulty: Difficulty;
 }
 
 const DIFFICULTY_OPTIONS: DifficultyOption[] = [
-  { value: "easy", label: "쉬움", helper: "1만 원 이하" },
-  { value: "normal", label: "보통", helper: "5만 원 이하" },
-  { value: "hard", label: "어려움", helper: "10만 원 이하" },
+  { value: "easy", label: "쉬움", helper: "물건 가격 1만 원 이하" },
+  { value: "normal", label: "보통", helper: "물건 가격 5만 원 이하" },
+  { value: "hard", label: "어려움", helper: "물건 가격 10만 원 이하" },
 ];
 
-const PAY_UNITS: Record<Difficulty, number[]> = {
-  easy: [5000, 10000],
-  normal: [10000, 50000],
-  hard: [50000, 100000],
-};
+// 실제 통용되는 화폐 단위 중 물건 가격보다 큰 가장 작은 단위로 지불한다.
+const BILL_UNITS = [1000, 5000, 10000, 50000, 100000];
+
+function nextBillAbove(price: number): number {
+  const bill = BILL_UNITS.find((unit) => unit > price);
+  return bill ?? price + 10000;
+}
 
 const QUIZ_LENGTH = 5;
 
@@ -38,26 +41,13 @@ interface Problem {
 }
 
 function buildProblems(difficulty: Difficulty, count: number): Problem[] {
-  const items = moneyItems as MoneyItem[];
-  const units = PAY_UNITS[difficulty];
-  const problems: Problem[] = [];
-  for (let i = 0; i < count; i++) {
-    const item = items[Math.floor(Math.random() * items.length)];
-    const paid = units[Math.floor(Math.random() * units.length)];
-    if (paid <= item.price) continue;
-    problems.push({ item, paid, change: paid - item.price });
-  }
-  // 부족하면 다시 채움(가격보다 큰 금액이 나올 때까지)
-  while (problems.length < count) {
-    const item = items[Math.floor(Math.random() * items.length)];
-    const paid = Math.max(...units);
-    if (paid > item.price) {
-      problems.push({ item, paid, change: paid - item.price });
-    } else {
-      break;
-    }
-  }
-  return problems;
+  const pool = (moneyItems as MoneyItem[]).filter((item) => item.difficulty === difficulty);
+  const shuffled = [...pool].sort(() => Math.random() - 0.5);
+  const selected = shuffled.slice(0, Math.min(count, shuffled.length));
+  return selected.map((item) => {
+    const paid = nextBillAbove(item.price);
+    return { item, paid, change: paid - item.price };
+  });
 }
 
 export default function MoneyGame() {

@@ -4,6 +4,11 @@ import DailyContent from "./DailyContent";
 export const metadata: Metadata = {
   title: "오늘의 두뇌활동",
   description: "매일 바뀌는 오늘의 추천 게임 3가지로 두뇌청춘을 시작해보세요.",
+  openGraph: {
+    title: "오늘의 두뇌활동",
+    description: "매일 바뀌는 오늘의 추천 게임 3가지로 두뇌청춘을 시작해보세요.",
+    url: "/daily",
+  },
   alternates: { canonical: "/daily" },
 };
 

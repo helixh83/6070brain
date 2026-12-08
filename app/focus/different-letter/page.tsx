@@ -6,6 +6,11 @@ export const metadata: Metadata = {
   title: "무료 다른 글자 찾기 | 오늘의 집중력 게임",
   description:
     "비슷한 글자들 사이에서 다른 글자 하나를 찾는 무료 집중력 게임입니다. 로그인 없이 바로 즐길 수 있습니다.",
+  openGraph: {
+    title: "무료 다른 글자 찾기 | 오늘의 집중력 게임",
+    description: "비슷한 글자들 사이에서 다른 글자 하나를 찾는 무료 집중력 게임입니다. 로그인 없이 바로 즐길 수 있습니다.",
+    url: "/focus/different-letter",
+  },
   alternates: { canonical: "/focus/different-letter" },
 };
 

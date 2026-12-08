@@ -6,6 +6,11 @@ export const metadata: Metadata = {
   title: "무료 다른 그림 찾기 | 오늘의 집중력 게임",
   description:
     "두 그림을 비교하고 다른 부분을 찾아보세요. 로그인 없이 무료로 즐길 수 있는 시니어 두뇌활동 게임입니다.",
+  openGraph: {
+    title: "무료 다른 그림 찾기 | 오늘의 집중력 게임",
+    description: "두 그림을 비교하고 다른 부분을 찾아보세요. 로그인 없이 무료로 즐길 수 있는 시니어 두뇌활동 게임입니다.",
+    url: "/focus/find-difference",
+  },
   alternates: { canonical: "/focus/find-difference" },
 };
 

@@ -3,6 +3,11 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "치매예방 생활수칙",
   description: "국내 치매예방수칙 3·3·3과 일상에서 실천할 수 있는 활동을 소개합니다.",
+  openGraph: {
+    title: "치매예방 생활수칙",
+    description: "국내 치매예방수칙 3·3·3과 일상에서 실천할 수 있는 활동을 소개합니다.",
+    url: "/health/dementia-prevention",
+  },
   alternates: { canonical: "/health/dementia-prevention" },
 };
 

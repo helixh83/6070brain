@@ -6,6 +6,11 @@ export const metadata: Metadata = {
   title: "무료 돈 계산 게임 | 오늘의 계산력 게임",
   description:
     "물건 가격과 지불 금액으로 거스름돈을 계산하는 무료 계산력 게임입니다. 로그인 없이 바로 즐길 수 있습니다.",
+  openGraph: {
+    title: "무료 돈 계산 게임 | 오늘의 계산력 게임",
+    description: "물건 가격과 지불 금액으로 거스름돈을 계산하는 무료 계산력 게임입니다. 로그인 없이 바로 즐길 수 있습니다.",
+    url: "/calculation/money-game",
+  },
   alternates: { canonical: "/calculation/money-game" },
 };
 

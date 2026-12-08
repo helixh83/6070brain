@@ -3,6 +3,11 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "두뇌건강 운동",
   description: "걷기, 스트레칭, 앉아서 하는 체조 등 두뇌건강에 도움이 되는 운동 정보를 소개합니다.",
+  openGraph: {
+    title: "두뇌건강 운동",
+    description: "걷기, 스트레칭, 앉아서 하는 체조 등 두뇌건강에 도움이 되는 운동 정보를 소개합니다.",
+    url: "/health/brain-exercise",
+  },
   alternates: { canonical: "/health/brain-exercise" },
 };
 

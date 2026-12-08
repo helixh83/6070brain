@@ -6,6 +6,11 @@ export const metadata: Metadata = {
   title: "무료 숫자 기억하기 | 오늘의 기억력 게임",
   description:
     "화면에 나타난 숫자를 순서대로 기억했다가 입력하는 무료 기억력 게임입니다. 로그인 없이 바로 즐길 수 있습니다.",
+  openGraph: {
+    title: "무료 숫자 기억하기 | 오늘의 기억력 게임",
+    description: "화면에 나타난 숫자를 순서대로 기억했다가 입력하는 무료 기억력 게임입니다. 로그인 없이 바로 즐길 수 있습니다.",
+    url: "/memory/number-memory",
+  },
   alternates: { canonical: "/memory/number-memory" },
 };
 

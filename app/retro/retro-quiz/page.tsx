@@ -5,6 +5,11 @@ import RetroQuizGame from "./RetroQuizGame";
 export const metadata: Metadata = {
   title: "무료 추억의 퀴즈 | 옛날 생활 상식 퀴즈",
   description: "옛날 생활용품과 추억 속 이야기를 맞혀보는 무료 퀴즈입니다. 로그인 없이 바로 즐길 수 있습니다.",
+  openGraph: {
+    title: "무료 추억의 퀴즈 | 옛날 생활 상식 퀴즈",
+    description: "옛날 생활용품과 추억 속 이야기를 맞혀보는 무료 퀴즈입니다. 로그인 없이 바로 즐길 수 있습니다.",
+    url: "/retro/retro-quiz",
+  },
   alternates: { canonical: "/retro/retro-quiz" },
 };
 
