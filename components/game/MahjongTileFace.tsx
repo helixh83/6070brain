@@ -54,7 +54,23 @@ export default function MahjongTileFace({
   const face = getTileFace(faceId);
   return (
     <svg viewBox="0 0 100 100" className={className} style={style} role="img" aria-hidden="true">
-      <rect x="2" y="2" width="96" height="96" rx="10" fill="#fffaf0" stroke="#d6cdbb" strokeWidth="3" />
+      <defs>
+        <linearGradient id={`tile-face-${faceId}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="55%" stopColor="#fffaf0" />
+          <stop offset="100%" stopColor="#f3ead9" />
+        </linearGradient>
+      </defs>
+      <rect
+        x="3"
+        y="3"
+        width="94"
+        height="94"
+        rx="14"
+        fill={`url(#tile-face-${faceId})`}
+        stroke="#e4d9c2"
+        strokeWidth="2"
+      />
 
       {face.suit === "circle" && <SuitGlyphs count={face.value ?? 1} color={face.color} shape="circle" />}
       {face.suit === "bamboo" && <SuitGlyphs count={face.value ?? 1} color={face.color} shape="bar" />}
