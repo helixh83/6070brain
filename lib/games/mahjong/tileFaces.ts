@@ -32,8 +32,9 @@ function characterFaces(): TileFace[] {
   });
 }
 
+/** 필기체 폰트(Ma Shan Zheng)의 글리프 범위에 맞춰 東·發은 간체 자형(东·发)으로 표기한다. */
 const WIND_FACES: TileFace[] = [
-  { id: "wind-east", suit: "wind", hanja: "東", label: "동풍", color: "#1e3a8a" },
+  { id: "wind-east", suit: "wind", hanja: "东", label: "동풍", color: "#1e3a8a" },
   { id: "wind-south", suit: "wind", hanja: "南", label: "남풍", color: "#1e3a8a" },
   { id: "wind-west", suit: "wind", hanja: "西", label: "서풍", color: "#1e3a8a" },
   { id: "wind-north", suit: "wind", hanja: "北", label: "북풍", color: "#1e3a8a" },
@@ -41,7 +42,7 @@ const WIND_FACES: TileFace[] = [
 
 const DRAGON_FACES: TileFace[] = [
   { id: "dragon-red", suit: "dragon", hanja: "中", label: "홍중", color: "#b91c1c" },
-  { id: "dragon-green", suit: "dragon", hanja: "發", label: "청발", color: "#15803d" },
+  { id: "dragon-green", suit: "dragon", hanja: "发", label: "청발", color: "#15803d" },
   { id: "dragon-white", suit: "dragon", label: "백판", color: "#1e3a8a" },
 ];
 

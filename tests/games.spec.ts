@@ -268,10 +268,10 @@ test.describe("브레인 게임 스모크 테스트", () => {
     await page.getByRole("radio", { name: "쉬움" }).click();
     await startGame(page);
 
-    await page.getByRole("button", { name: "10행 2열, 파란 馬" }).click();
+    await page.getByRole("button", { name: "10행 2열, 파란 马" }).click();
     await page.getByRole("button", { name: "8행 1열 (이동 가능)" }).click();
 
-    await expect(page.getByRole("button", { name: "8행 1열, 파란 馬" })).toBeVisible({ timeout: 5_000 });
+    await expect(page.getByRole("button", { name: "8행 1열, 파란 马" })).toBeVisible({ timeout: 5_000 });
 
     await page.getByRole("button", { name: "기권하기" }).click();
 

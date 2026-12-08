@@ -389,12 +389,13 @@ export function generateLegalMoves(board: JanggiBoard, color: JanggiColor): Lega
   return moves;
 }
 
+/** 필기체 폰트(Ma Shan Zheng)의 글리프 범위에 맞춰 車·馬·漢은 간체 자형(车·马·汉)으로 표기한다. */
 export const PIECE_LABELS: Record<PieceType, { red: string; blue: string }> = {
-  general: { red: "漢", blue: "楚" },
+  general: { red: "汉", blue: "楚" },
   guard: { red: "士", blue: "士" },
-  horse: { red: "馬", blue: "馬" },
+  horse: { red: "马", blue: "马" },
   elephant: { red: "象", blue: "象" },
-  chariot: { red: "車", blue: "車" },
+  chariot: { red: "车", blue: "车" },
   cannon: { red: "包", blue: "包" },
   soldier: { red: "兵", blue: "卒" },
 };

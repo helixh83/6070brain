@@ -12,6 +12,7 @@ import { buildSolvableDeal } from "@/lib/games/mahjong/deal";
 import { loadBestTimes, saveBestTimeIfBetter } from "@/lib/games/mahjong/bestTime";
 import { getTileFace } from "@/lib/games/mahjong/tileFaces";
 import MahjongTileFace from "@/components/game/MahjongTileFace";
+import { extrudeShadow } from "@/lib/ui/pieceDepth";
 import type { Difficulty, GameStatus } from "@/lib/types";
 
 const DIFFICULTY_OPTIONS: DifficultyOption[] = [
@@ -272,15 +273,25 @@ export default function MahjongGame() {
                 const wrong = wrongIds.has(p.id);
                 const hinted = hintIds.has(p.id);
                 const faceId = symbolById.get(p.id);
-                const tileShadow = wrong
-                  ? "inset 0 1.5px 0 rgba(255,255,255,0.85), inset 0 -3px 3px rgba(185,28,28,0.25), 0 3px 0 rgba(120,30,30,0.55), 0 5px 7px rgba(0,0,0,0.3)"
+                const edgeColor = wrong
+                  ? "#7f1d1d"
                   : hinted
-                    ? "inset 0 1.5px 0 rgba(255,255,255,0.85), inset 0 -3px 3px rgba(21,128,61,0.25), 0 3px 0 rgba(20,90,45,0.55), 0 5px 7px rgba(0,0,0,0.3)"
+                    ? "#14532d"
                     : selected
-                      ? "inset 0 1.5px 0 rgba(255,255,255,0.9), inset 0 -3px 3px rgba(67,56,202,0.25), 0 3px 0 rgba(55,45,160,0.55), 0 5px 7px rgba(0,0,0,0.3)"
+                      ? "#3730a3"
                       : free
-                        ? "inset 0 1.5px 0 rgba(255,255,255,0.95), inset 0 -3px 3px rgba(0,0,0,0.06), 0 3px 0 rgba(170,160,140,0.8), 0 5px 7px rgba(0,0,0,0.3)"
-                        : "inset 0 1px 0 rgba(255,255,255,0.3), inset 0 -2px 2px rgba(0,0,0,0.2), 0 2px 0 rgba(60,60,60,0.5), 0 3px 4px rgba(0,0,0,0.25)";
+                        ? "#cbbfa0"
+                        : "#52525b";
+                const insetHighlight = wrong
+                  ? "inset 0 1.5px 0 rgba(255,255,255,0.85), inset 0 -3px 3px rgba(185,28,28,0.25)"
+                  : hinted
+                    ? "inset 0 1.5px 0 rgba(255,255,255,0.85), inset 0 -3px 3px rgba(21,128,61,0.25)"
+                    : selected
+                      ? "inset 0 1.5px 0 rgba(255,255,255,0.9), inset 0 -3px 3px rgba(67,56,202,0.25)"
+                      : free
+                        ? "inset 0 1.5px 0 rgba(255,255,255,0.95), inset 0 -3px 3px rgba(0,0,0,0.06)"
+                        : "inset 0 1px 0 rgba(255,255,255,0.3), inset 0 -2px 2px rgba(0,0,0,0.2)";
+                const tileShadow = `${insetHighlight}, ${extrudeShadow(edgeColor, { steps: 6, stepSize: 1.3 })}`;
                 return (
                   <button
                     key={p.id}

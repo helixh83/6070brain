@@ -53,7 +53,13 @@ export default function MahjongTileFace({
 }) {
   const face = getTileFace(faceId);
   return (
-    <svg viewBox="0 0 100 100" className={className} style={style} role="img" aria-hidden="true">
+    <svg
+      viewBox="0 0 100 100"
+      className={`font-brush-hanja ${className ?? ""}`}
+      style={style}
+      role="img"
+      aria-hidden="true"
+    >
       <defs>
         <linearGradient id={`tile-face-${faceId}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#ffffff" />
@@ -77,17 +83,17 @@ export default function MahjongTileFace({
 
       {face.suit === "character" && (
         <>
-          <text x="50" y="44" textAnchor="middle" fontSize="34" fontWeight="700" fill={face.color}>
+          <text x="50" y="44" textAnchor="middle" fontSize="34" fontWeight="400" fill={face.color}>
             {face.hanja}
           </text>
-          <text x="50" y="80" textAnchor="middle" fontSize="26" fontWeight="700" fill="#1f2937">
-            萬
+          <text x="50" y="80" textAnchor="middle" fontSize="26" fontWeight="400" fill="#1f2937">
+            万
           </text>
         </>
       )}
 
       {(face.suit === "wind" || face.suit === "dragon") && face.hanja && (
-        <text x="50" y="66" textAnchor="middle" fontSize="48" fontWeight="700" fill={face.color}>
+        <text x="50" y="66" textAnchor="middle" fontSize="48" fontWeight="400" fill={face.color}>
           {face.hanja}
         </text>
       )}

@@ -21,6 +21,7 @@ import {
   type Pos,
 } from "@/lib/games/janggi/board";
 import { pickAiMove } from "@/lib/games/janggi/ai";
+import Disc3D from "@/components/game/Disc3D";
 import type { Difficulty, GameStatus } from "@/lib/types";
 
 const DIFFICULTY_OPTIONS: DifficultyOption[] = [
@@ -201,7 +202,7 @@ export default function JanggiGame() {
           </div>
 
           <div
-            className="mx-auto w-full max-w-[34rem] rounded-xl border border-ink-300 bg-[#e8c88a] p-2"
+            className="board-wood mx-auto w-full max-w-[34rem] rounded-xl border border-[#8b5e34]/50 p-3"
             style={{
               display: "grid",
               gridTemplateColumns: `repeat(${COLS}, 1fr)`,
@@ -222,8 +223,8 @@ export default function JanggiGame() {
                   <button
                     key={`${row}-${col}`}
                     onClick={() => handleCellClick(row, col)}
-                    className={`relative flex items-center justify-center rounded-md border border-ink-300/40 transition ${
-                      inPalace ? "bg-brand-100/50" : "bg-[#e8c88a]"
+                    className={`relative flex items-center justify-center rounded-md border border-[#8b5e34]/25 transition ${
+                      inPalace ? "bg-brand-100/40" : ""
                     } ${isTarget ? "ring-2 ring-correct" : ""} ${isSelected ? "ring-2 ring-brand-600" : ""}`}
                     aria-label={
                       cell
@@ -232,21 +233,23 @@ export default function JanggiGame() {
                     }
                   >
                     {cell && (
-                      <span
-                        style={{
-                          background:
-                            cell.color === "blue"
-                              ? "radial-gradient(circle at 32% 26%, #7dd3fc, #0c4a6e 78%)"
-                              : "radial-gradient(circle at 32% 26%, #fda4af, #7f1d1d 78%)",
-                          boxShadow:
-                            "inset 0 -4px 5px rgba(0,0,0,0.4), inset 0 2px 2px rgba(255,255,255,0.5), 0 3px 4px rgba(0,0,0,0.4)",
-                        }}
-                        className={`flex h-[80%] w-[80%] items-center justify-center rounded-full text-[0.95rem] font-extrabold text-white sm:text-lg ${
+                      <Disc3D
+                        className="h-[74%] w-[74%]"
+                        depth={7}
+                        tilt={3}
+                        edgeColor={cell.color === "blue" ? "#062a40" : "#4c0a0a"}
+                        faceBackground={
+                          cell.color === "blue"
+                            ? "radial-gradient(circle at 32% 26%, #7dd3fc, #0c4a6e 78%)"
+                            : "radial-gradient(circle at 32% 26%, #fda4af, #7f1d1d 78%)"
+                        }
+                        faceBoxShadow="inset 0 -4px 5px rgba(0,0,0,0.4), inset 0 2px 2px rgba(255,255,255,0.5)"
+                        faceClassName={`font-brush-hanja text-xl text-white sm:text-2xl ${
                           isLastFrom || isLastTo ? "ring-2 ring-offset-1 ring-correct" : ""
                         }`}
                       >
                         {label}
-                      </span>
+                      </Disc3D>
                     )}
                     {!cell && isTarget && <span className="block h-3 w-3 rounded-full bg-correct/70" />}
                   </button>
