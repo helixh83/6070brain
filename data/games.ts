@@ -38,6 +38,7 @@ export const GAMES: GameMeta[] = [
     href: "/memory/card-match",
     emoji: "🃏",
     seoKeyword: "카드 짝 맞추기",
+    recordType: "time",
   },
   {
     id: "find-difference",
@@ -63,6 +64,7 @@ export const GAMES: GameMeta[] = [
     href: "/focus/different-letter",
     emoji: "🔎",
     seoKeyword: "다른 글자 찾기",
+    recordType: "time",
   },
   {
     id: "proverb-quiz",
@@ -97,6 +99,7 @@ export const GAMES: GameMeta[] = [
     href: "/retro/mahjong",
     emoji: "🀄",
     seoKeyword: "마작 게임",
+    recordType: "time",
   },
   {
     id: "omok",

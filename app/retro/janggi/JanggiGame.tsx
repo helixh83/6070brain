@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Button from "@/components/common/Button";
 import DifficultySelector, { DifficultyOption } from "@/components/game/DifficultySelector";
 import GameResultCard from "@/components/game/GameResultCard";
-import { useGameRecord } from "@/hooks/useGameRecord";
+import { useGameRecord, type RecordResultOutcome } from "@/hooks/useGameRecord";
 import { getGameById, GAMES } from "@/data/games";
 import {
   applyMoveToBoard,
@@ -17,6 +17,7 @@ import {
   type JanggiBoard,
   type JanggiColor,
   type LegalMove,
+  type PieceType,
   type Pos,
 } from "@/lib/games/janggi/board";
 import { pickAiMove } from "@/lib/games/janggi/ai";
@@ -28,6 +29,20 @@ const DIFFICULTY_OPTIONS: DifficultyOption[] = [
   { value: "normal", label: "보통", helper: "컴퓨터가 적당히 막아요" },
   { value: "hard", label: "어려움", helper: "컴퓨터가 빈틈없이 막아요" },
 ];
+
+/**
+ * 실제 장기 알은 궁(한/초)이 가장 크고, 차·포·마·상이 중간, 사·병(졸)이 가장 작은
+ * 3단계 크기로 만들어진다. 말의 격에 따라 알 크기와 글자 크기를 함께 줄인다.
+ */
+const PIECE_SIZE: Record<PieceType, { disc: string; font: string }> = {
+  general: { disc: "h-full w-full", font: "text-3xl sm:text-4xl" },
+  chariot: { disc: "h-[92%] w-[92%]", font: "text-2xl sm:text-3xl" },
+  cannon: { disc: "h-[92%] w-[92%]", font: "text-2xl sm:text-3xl" },
+  horse: { disc: "h-[92%] w-[92%]", font: "text-2xl sm:text-3xl" },
+  elephant: { disc: "h-[92%] w-[92%]", font: "text-2xl sm:text-3xl" },
+  guard: { disc: "h-[76%] w-[76%]", font: "text-lg sm:text-xl" },
+  soldier: { disc: "h-[76%] w-[76%]", font: "text-lg sm:text-xl" },
+};
 
 const HUMAN: JanggiColor = "blue";
 const AI: JanggiColor = "red";
@@ -50,7 +65,7 @@ function rebuildBoard(history: HistoryEntry[]): JanggiBoard {
 export default function JanggiGame() {
   const game = getGameById("janggi")!;
   const related = GAMES.filter((g) => g.id !== game.id).slice(0, 3);
-  const { bestScore, recordResult, resetSaved } = useGameRecord(game.id);
+  const { recordResult, resetSaved } = useGameRecord(game.id);
 
   const [status, setStatus] = useState<GameStatus>("READY");
   const [difficulty, setDifficulty] = useState<Difficulty>("normal");
@@ -63,6 +78,7 @@ export default function JanggiGame() {
   const [result, setResult] = useState<Result | null>(null);
   const [undosUsed, setUndosUsed] = useState(0);
   const [finalDuration, setFinalDuration] = useState(0);
+  const [recordOutcome, setRecordOutcome] = useState<RecordResultOutcome | null>(null);
   const startedAt = useRef<number>(0);
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -97,7 +113,7 @@ export default function JanggiGame() {
     // eslint-disable-next-line react-hooks/purity
     const duration = Math.round((Date.now() - startedAt.current) / 1000);
     const score = outcome === "human" ? Math.max(60, 100 - undosUsed * 5) : 20;
-    recordResult({ score, maxScore: 100, difficulty, duration, success: outcome === "human" });
+    setRecordOutcome(recordResult({ score, maxScore: 100, difficulty, duration, success: outcome === "human" }));
     setResult(outcome);
     setFinalDuration(duration);
     setStatus("RESULT");
@@ -274,13 +290,13 @@ export default function JanggiGame() {
                   >
                     {cell && (
                       <Disc3D
-                        className="h-[92%] w-[92%]"
+                        className={PIECE_SIZE[cell.type].disc}
                         shape="hex"
                         depth={7}
                         tilt={3}
                         edgeColor="#d8c9a3"
                         faceBackground="#f8f1dc"
-                        faceClassName={`font-brush-hanja text-2xl sm:text-3xl ${
+                        faceClassName={`font-brush-hanja ${PIECE_SIZE[cell.type].font} ${
                           cell.color === "blue" ? "text-emerald-700" : "text-red-700"
                         }`}
                         glow={
@@ -314,13 +330,14 @@ export default function JanggiGame() {
         </div>
       )}
 
-      {status === "RESULT" && (
+      {status === "RESULT" && recordOutcome && (
         <GameResultCard
           score={result === "human" ? Math.max(60, 100 - undosUsed * 5) : 20}
           maxScore={100}
-          bestScore={bestScore}
+          bestScore={recordOutcome.bestScore}
           duration={finalDuration}
           success={result === "human"}
+          isNewBestScore={recordOutcome.isNewBestScore}
           message={
             result === "human" ? "축하합니다! 장기에서 이기셨어요. 🎉" : "아쉽게 졌어요. 다시 도전해보세요."
           }

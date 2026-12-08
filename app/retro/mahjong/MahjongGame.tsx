@@ -4,9 +4,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Button from "@/components/common/Button";
 import DifficultySelector, { DifficultyOption } from "@/components/game/DifficultySelector";
 import GameResultCard from "@/components/game/GameResultCard";
-import { useGameRecord } from "@/hooks/useGameRecord";
+import { useGameRecord, type RecordResultOutcome } from "@/hooks/useGameRecord";
 import { getGameById, GAMES } from "@/data/games";
 import { formatClock } from "@/lib/scoring";
+import { loadRecordStore, getBestTime } from "@/lib/storage";
 import {
   boardSize,
   buildLayout,
@@ -17,7 +18,6 @@ import {
   type TilePosition,
 } from "@/lib/games/mahjong/layout";
 import { buildSolvableDeal } from "@/lib/games/mahjong/deal";
-import { loadBestTimes, saveBestTimeIfBetter } from "@/lib/games/mahjong/bestTime";
 import { getTileFace } from "@/lib/games/mahjong/tileFaces";
 import MahjongTileFace from "@/components/game/MahjongTileFace";
 import { extrudeShadow } from "@/lib/ui/pieceDepth";
@@ -75,18 +75,22 @@ export default function MahjongGame() {
   const [undosUsed, setUndosUsed] = useState(0);
   const [elapsed, setElapsed] = useState(0);
   const [finalDuration, setFinalDuration] = useState(0);
-  const [bestResult, setBestResult] = useState<{ prevBest: number | null; isNewBest: boolean; best: number } | null>(
-    null
-  );
+  const [recordOutcome, setRecordOutcome] = useState<RecordResultOutcome | null>(null);
   const startedAt = useRef<number>(0);
   const panelRef = useRef<HTMLDivElement>(null);
 
   const [bestTimes, setBestTimes] = useState<Partial<Record<Difficulty, number>>>({});
 
   useEffect(() => {
+    const store = loadRecordStore();
+    const all: Partial<Record<Difficulty, number>> = {};
+    (["easy", "normal", "hard"] as const).forEach((d) => {
+      const t = getBestTime(store, game.id, d);
+      if (t !== null) all[d] = t;
+    });
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setBestTimes(loadBestTimes());
-  }, [status]);
+    setBestTimes(all);
+  }, [status, game.id]);
 
   // 게임을 시작하면 보드가 화면 아래로 잘려 보이지 않도록 보드 영역으로 스크롤해준다.
   useEffect(() => {
@@ -123,7 +127,7 @@ export default function MahjongGame() {
     setHintsUsed(0);
     setUndosUsed(0);
     setElapsed(0);
-    setBestResult(null);
+    setRecordOutcome(null);
     startedAt.current = Date.now();
     setStatus("PLAYING");
   }
@@ -133,10 +137,8 @@ export default function MahjongGame() {
     // eslint-disable-next-line react-hooks/purity
     const duration = Math.round((Date.now() - startedAt.current) / 1000);
     const score = Math.max(40, 100 - hintsUsed * 8 - undosUsed * 4);
-    const best = saveBestTimeIfBetter(difficulty, duration);
-    recordResult({ score, maxScore: 100, difficulty, duration, success: true });
+    setRecordOutcome(recordResult({ score, maxScore: 100, difficulty, duration, success: true }));
     setFinalDuration(duration);
-    setBestResult(best);
     setRemovedIds(nextRemoved);
     setStatus("RESULT");
   }
@@ -365,39 +367,21 @@ export default function MahjongGame() {
         </div>
       )}
 
-      {status === "RESULT" && (
-        <>
-          <GameResultCard
-            score={Math.max(40, 100 - hintsUsed * 8 - undosUsed * 4)}
-            maxScore={100}
-            bestScore={0}
-            duration={finalDuration}
-            success={true}
-            message={`${positions.length / 2}쌍을 모두 맞추셨어요. 기록 ${formatClock(finalDuration)}`}
-            onRetry={() => setStatus("READY")}
-            relatedGames={related}
-          />
-          {bestResult && (
-            <div className="mt-4 rounded-2xl bg-sky-100 p-4 text-lg text-ink-700">
-              {bestResult.isNewBest ? (
-                bestResult.prevBest === null ? (
-                  <p className="font-bold text-sky-500">
-                    첫 기록이 저장되었어요! {formatClock(bestResult.best)} 🎉
-                  </p>
-                ) : (
-                  <p className="font-bold text-sky-500">
-                    이전 최고기록 {formatClock(bestResult.prevBest)} → 이번 {formatClock(finalDuration)}, 새
-                    기록을 세우셨어요! 🎉
-                  </p>
-                )
-              ) : (
-                <p>
-                  이번 기록 {formatClock(finalDuration)} (최고기록 {formatClock(bestResult.best)})
-                </p>
-              )}
-            </div>
-          )}
-        </>
+      {status === "RESULT" && recordOutcome && (
+        <GameResultCard
+          score={Math.max(40, 100 - hintsUsed * 8 - undosUsed * 4)}
+          maxScore={100}
+          bestScore={0}
+          duration={finalDuration}
+          success={true}
+          recordType="time"
+          bestTime={recordOutcome.bestTime}
+          isNewBestTime={recordOutcome.isNewBestTime}
+          isFirstBestTime={recordOutcome.isFirstBestTime}
+          message={`${positions.length / 2}쌍을 모두 짝 맞추셨어요.`}
+          onRetry={() => setStatus("READY")}
+          relatedGames={related}
+        />
       )}
     </div>
   );

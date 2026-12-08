@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Button from "@/components/common/Button";
 import GameResultCard from "@/components/game/GameResultCard";
-import { useGameRecord } from "@/hooks/useGameRecord";
+import { useGameRecord, type RecordResultOutcome } from "@/hooks/useGameRecord";
 import { getGameById, GAMES } from "@/data/games";
 import type { Difficulty, GameStatus } from "@/lib/types";
 
@@ -29,7 +29,7 @@ function bucketDifficulty(reached: number): Difficulty {
 export default function NumberMemoryGame() {
   const game = getGameById("number-memory")!;
   const related = GAMES.filter((g) => g.id !== game.id).slice(0, 3);
-  const { bestScore, recordResult, resetSaved } = useGameRecord(game.id);
+  const { recordResult, resetSaved } = useGameRecord(game.id);
 
   const [status, setStatus] = useState<GameStatus>("READY");
   const [digitCount, setDigitCount] = useState(START_DIGITS);
@@ -41,6 +41,7 @@ export default function NumberMemoryGame() {
   const [lastResult, setLastResult] = useState<"correct" | "wrong" | null>(null);
   const [finalReached, setFinalReached] = useState(0);
   const [finalDuration, setFinalDuration] = useState(0);
+  const [outcome, setOutcome] = useState<RecordResultOutcome | null>(null);
   const startedAt = useRef<number>(0);
 
   useEffect(() => {
@@ -107,13 +108,15 @@ export default function NumberMemoryGame() {
 
   function finishGame(reached: number) {
     const duration = Math.round((Date.now() - startedAt.current) / 1000);
-    recordResult({
-      score: reached,
-      maxScore: RESULT_MAX_SCORE,
-      difficulty: bucketDifficulty(reached),
-      duration,
-      success: reached >= START_DIGITS,
-    });
+    setOutcome(
+      recordResult({
+        score: reached,
+        maxScore: RESULT_MAX_SCORE,
+        difficulty: bucketDifficulty(reached),
+        duration,
+        success: reached >= START_DIGITS,
+      })
+    );
     setFinalReached(reached);
     setFinalDuration(duration);
     setStatus("RESULT");
@@ -143,11 +146,11 @@ export default function NumberMemoryGame() {
           </p>
 
           {phase === "show" && (
-            <div className="flex flex-wrap justify-center gap-3 py-8">
+            <div className="mx-auto grid max-w-xl grid-cols-6 gap-3 py-8">
               {digits.map((d, i) => (
                 <span
                   key={i}
-                  className="flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-100 text-3xl font-extrabold text-brand-700 sm:h-20 sm:w-20 sm:text-4xl"
+                  className="flex aspect-square items-center justify-center rounded-2xl bg-brand-100 text-3xl font-extrabold text-brand-700 sm:text-4xl"
                 >
                   {d}
                 </span>
@@ -160,11 +163,11 @@ export default function NumberMemoryGame() {
               <p className="mb-3 text-center text-ink-700">
                 숫자를 본 순서대로 아래 버튼을 눌러 입력하세요.
               </p>
-              <div className="mb-4 flex min-h-16 flex-wrap justify-center gap-3 rounded-2xl bg-sand p-3">
+              <div className="mx-auto mb-4 grid max-w-xl grid-cols-6 gap-3 rounded-2xl bg-sand p-3">
                 {Array.from({ length: digits.length }).map((_, i) => (
                   <span
                     key={i}
-                    className="flex h-14 w-14 items-center justify-center rounded-xl bg-white text-2xl font-bold text-ink-900"
+                    className="flex aspect-square items-center justify-center rounded-xl bg-white text-2xl font-bold text-ink-900"
                   >
                     {input[i] ?? ""}
                   </span>
@@ -209,13 +212,14 @@ export default function NumberMemoryGame() {
         </div>
       )}
 
-      {status === "RESULT" && (
+      {status === "RESULT" && outcome && (
         <GameResultCard
           score={finalReached}
           maxScore={RESULT_MAX_SCORE}
-          bestScore={bestScore}
+          bestScore={outcome.bestScore}
           duration={finalDuration}
           success={finalReached >= START_DIGITS}
+          isNewBestScore={outcome.isNewBestScore}
           message={
             finalReached > 0
               ? `틀리지 않고 ${finalReached}자리 숫자까지 기억하셨어요.`

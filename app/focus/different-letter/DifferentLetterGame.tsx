@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import Button from "@/components/common/Button";
 import DifficultySelector, { DifficultyOption } from "@/components/game/DifficultySelector";
 import GameResultCard from "@/components/game/GameResultCard";
-import { useGameRecord } from "@/hooks/useGameRecord";
+import { useGameRecord, type RecordResultOutcome } from "@/hooks/useGameRecord";
 import { getGameById, GAMES } from "@/data/games";
 import type { Difficulty, GameStatus } from "@/lib/types";
 
@@ -27,7 +27,7 @@ const LETTER_PAIRS: [string, string][] = [
 export default function DifferentLetterGame() {
   const game = getGameById("different-letter")!;
   const related = GAMES.filter((g) => g.id !== game.id).slice(0, 3);
-  const { bestScore, recordResult, resetSaved } = useGameRecord(game.id);
+  const { recordResult, resetSaved } = useGameRecord(game.id);
 
   const [status, setStatus] = useState<GameStatus>("READY");
   const [difficulty, setDifficulty] = useState<Difficulty>("normal");
@@ -37,6 +37,7 @@ export default function DifferentLetterGame() {
   const [wrong, setWrong] = useState<number | null>(null);
   const [finalDuration, setFinalDuration] = useState(0);
   const [finalScore, setFinalScore] = useState(0);
+  const [outcome, setOutcome] = useState<RecordResultOutcome | null>(null);
   const startedAt = useRef<number>(0);
 
   const size = GRID_SIZE[difficulty];
@@ -58,9 +59,9 @@ export default function DifferentLetterGame() {
     if (index === targetIndex) {
       // handlePick은 클릭 이벤트 핸들러에서만 호출되며 렌더링 중에는 호출되지 않는다.
       // eslint-disable-next-line react-hooks/purity
-      const duration = Math.round((Date.now() - startedAt.current) / 1000);
+      const duration = Math.round((Date.now() - startedAt.current) / 100) / 10;
       const score = attempts === 0 ? 100 : Math.max(50, 100 - attempts * 15);
-      recordResult({ score, maxScore: 100, difficulty, duration, success: true });
+      setOutcome(recordResult({ score, maxScore: 100, difficulty, duration, success: true }));
       setFinalDuration(duration);
       setFinalScore(score);
       setStatus("RESULT");
@@ -113,13 +114,17 @@ export default function DifferentLetterGame() {
         </div>
       )}
 
-      {status === "RESULT" && (
+      {status === "RESULT" && outcome && (
         <GameResultCard
           score={finalScore}
           maxScore={100}
-          bestScore={bestScore}
+          bestScore={0}
           duration={finalDuration}
           success={true}
+          recordType="time"
+          bestTime={outcome.bestTime}
+          isNewBestTime={outcome.isNewBestTime}
+          isFirstBestTime={outcome.isFirstBestTime}
           message={`${attempts + 1}번째 시도에서 다른 글자를 찾으셨어요.`}
           onRetry={() => setStatus("READY")}
           relatedGames={related}

@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import Button from "@/components/common/Button";
 import DifficultySelector, { DifficultyOption } from "@/components/game/DifficultySelector";
 import GameResultCard from "@/components/game/GameResultCard";
-import { useGameRecord } from "@/hooks/useGameRecord";
+import { useGameRecord, type RecordResultOutcome } from "@/hooks/useGameRecord";
 import { scorePercent } from "@/lib/scoring";
 import { getGameById, GAMES } from "@/data/games";
 import initials from "@/data/questions/initials.json";
@@ -43,7 +43,7 @@ function pickQuestions(difficulty: Difficulty): InitialQuestion[] {
 export default function InitialQuizGame() {
   const game = getGameById("initial-quiz")!;
   const related = GAMES.filter((g) => g.id !== game.id).slice(0, 3);
-  const { bestScore, recordResult, resetSaved } = useGameRecord(game.id);
+  const { recordResult, resetSaved } = useGameRecord(game.id);
 
   const [status, setStatus] = useState<GameStatus>("READY");
   const [difficulty, setDifficulty] = useState<Difficulty>("normal");
@@ -53,6 +53,7 @@ export default function InitialQuizGame() {
   const [checked, setChecked] = useState<"correct" | "incorrect" | null>(null);
   const [correctCount, setCorrectCount] = useState(0);
   const [finalDuration, setFinalDuration] = useState(0);
+  const [outcome, setOutcome] = useState<RecordResultOutcome | null>(null);
   const startedAt = useRef<number>(0);
 
   function startGame() {
@@ -79,13 +80,15 @@ export default function InitialQuizGame() {
     if (index + 1 >= questions.length) {
       const duration = Math.round((Date.now() - startedAt.current) / 1000);
       const score = scorePercent(correctCount, questions.length);
-      recordResult({
-        score,
-        maxScore: 100,
-        difficulty,
-        duration,
-        success: correctCount >= Math.ceil(questions.length / 2),
-      });
+      setOutcome(
+        recordResult({
+          score,
+          maxScore: 100,
+          difficulty,
+          duration,
+          success: correctCount >= Math.ceil(questions.length / 2),
+        })
+      );
       setFinalDuration(duration);
       setStatus("RESULT");
     } else {
@@ -154,13 +157,14 @@ export default function InitialQuizGame() {
         </div>
       )}
 
-      {status === "RESULT" && (
+      {status === "RESULT" && outcome && (
         <GameResultCard
           score={scorePercent(correctCount, questions.length)}
           maxScore={100}
-          bestScore={bestScore}
+          bestScore={outcome.bestScore}
           duration={finalDuration}
           success={correctCount >= Math.ceil(questions.length / 2)}
+          isNewBestScore={outcome.isNewBestScore}
           message={`${questions.length}문제 중 ${correctCount}문제를 맞히셨어요.`}
           onRetry={() => setStatus("READY")}
           relatedGames={related}
