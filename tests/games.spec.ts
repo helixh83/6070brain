@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { collectConsoleErrors, startGame } from "./helpers";
-import { SCENE_FEATURES, SCENE_IDS } from "../components/game/SceneIllustration";
+import { ATTRACTION_FEATURES, ATTRACTION_IDS } from "../lib/games/find-difference/attractions";
 
 /** 5문제 "정답 입력/선택 후 다음 문제" 패턴 게임(초성 퀴즈, 속담 퀴즈, 잔돈 계산, 추억 퀴즈) 공용 진행 로직. */
 async function playTextQuiz(page: import("@playwright/test").Page, rounds: number) {
@@ -174,7 +174,7 @@ test.describe("브레인 게임 스모크 테스트", () => {
     const box = await rightPanel.boundingBox();
     if (!box) throw new Error("오른쪽 그림 영역을 찾을 수 없습니다.");
 
-    const allFeatures = SCENE_IDS.flatMap((id) => SCENE_FEATURES[id]);
+    const allFeatures = ATTRACTION_IDS.flatMap((id) => ATTRACTION_FEATURES[id]);
     for (const feature of allFeatures) {
       const x = box.x + (feature.x / 100) * box.width;
       const y = box.y + (feature.y / 100) * box.height;
