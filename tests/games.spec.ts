@@ -243,4 +243,21 @@ test.describe("브레인 게임 스모크 테스트", () => {
     await expect(page.getByText("결과", { exact: true })).toBeVisible();
     expect(errors).toEqual([]);
   });
+
+  test("추억의 놀이터: 오목 - 돌을 두면 컴퓨터가 응수하고 기권하면 결과가 나온다", async ({ page }) => {
+    const errors = collectConsoleErrors(page);
+    await page.goto("/retro/omok");
+
+    await page.getByRole("radio", { name: "쉬움" }).click();
+    await startGame(page);
+
+    const stones = page.locator('button[aria-label*="검은 돌"], button[aria-label*="흰 돌"]');
+    await page.getByRole("button", { name: "8행 8열에 돌 놓기" }).click();
+    await expect(stones).toHaveCount(2, { timeout: 5_000 });
+
+    await page.getByRole("button", { name: "기권하기" }).click();
+
+    await expect(page.getByText("결과", { exact: true })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
 });

@@ -13,10 +13,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/retro" },
 };
 
-const COMING_SOON = [
-  { title: "오목 한판", description: "컴퓨터 또는 가족과 함께 즐기는 오목", emoji: "⚫" },
-  { title: "장기 한판", description: "추억의 한국 장기를 웹에서 즐겨보세요", emoji: "🧩" },
-];
+const COMING_SOON = [{ title: "장기 한판", description: "추억의 한국 장기를 웹에서 즐겨보세요", emoji: "🧩" }];
 
 export default function RetroHubPage() {
   const games = getGamesByCategory("retro");

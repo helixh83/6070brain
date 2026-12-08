@@ -97,6 +97,18 @@ export const GAMES: GameMeta[] = [
     emoji: "🀄",
     seoKeyword: "마작 게임",
   },
+  {
+    id: "omok",
+    title: "오목 한판",
+    shortDescription: "컴퓨터를 상대로 다섯 개의 돌을 먼저 이어보세요.",
+    longDescription:
+      "가로, 세로, 대각선 중 한 방향으로 같은 색 돌 5개를 먼저 이으면 이기는 추억의 오목 게임입니다.",
+    category: "retro",
+    categoryLabel: CATEGORY_LABELS.retro,
+    href: "/retro/omok",
+    emoji: "⚫",
+    seoKeyword: "오목 게임",
+  },
 ];
 
 export function getGameById(id: string): GameMeta | undefined {
