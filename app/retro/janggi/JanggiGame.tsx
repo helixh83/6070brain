@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Button from "@/components/common/Button";
 import DifficultySelector, { DifficultyOption } from "@/components/game/DifficultySelector";
 import GameResultCard from "@/components/game/GameResultCard";
@@ -64,6 +64,12 @@ export default function JanggiGame() {
   const [undosUsed, setUndosUsed] = useState(0);
   const [finalDuration, setFinalDuration] = useState(0);
   const startedAt = useRef<number>(0);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  // 게임을 시작하면 큰 보드가 화면 아래로 잘려 보이지 않도록 보드 영역으로 스크롤해준다.
+  useEffect(() => {
+    if (status === "PLAYING") panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [status]);
 
   const legalFromSelected: Pos[] =
     selected && status === "PLAYING" && turn === HUMAN
@@ -184,7 +190,7 @@ export default function JanggiGame() {
       )}
 
       {status === "PLAYING" && (
-        <div className="rounded-2xl border border-brand-100 bg-white p-4 sm:p-6">
+        <div ref={panelRef} className="scroll-mt-6 rounded-2xl border border-brand-100 bg-white p-4 sm:p-6">
           <div className="mb-3 min-h-[3rem]" aria-live="polite">
             <p className="text-lg font-bold text-ink-700">
               {thinking
@@ -202,7 +208,7 @@ export default function JanggiGame() {
 
           <div
             className="board-wood relative mx-auto w-full max-w-[46rem] rounded-xl border border-[#8b5e34]/50"
-            style={{ padding: "6%", aspectRatio: `${COLS} / ${ROWS}` }}
+            style={{ padding: "6%", aspectRatio: `${COLS} / ${ROWS}`, maxHeight: "80vh" }}
           >
             {/* 장기판도 칸이 아니라 선과 선이 만나는 교차점에 말을 올려놓으므로, 눈금선과 궁성 대각선을 그린다. */}
             <svg

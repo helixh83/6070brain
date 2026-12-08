@@ -79,12 +79,18 @@ export default function MahjongGame() {
     null
   );
   const startedAt = useRef<number>(0);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   const [bestTimes, setBestTimes] = useState<Partial<Record<Difficulty, number>>>({});
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setBestTimes(loadBestTimes());
+  }, [status]);
+
+  // 게임을 시작하면 보드가 화면 아래로 잘려 보이지 않도록 보드 영역으로 스크롤해준다.
+  useEffect(() => {
+    if (status === "PLAYING") panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [status]);
 
   useEffect(() => {
@@ -246,7 +252,7 @@ export default function MahjongGame() {
       )}
 
       {status === "PLAYING" && (
-        <div className="rounded-2xl border border-brand-100 bg-white p-4 sm:p-6">
+        <div ref={panelRef} className="scroll-mt-6 rounded-2xl border border-brand-100 bg-white p-4 sm:p-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <p className="text-2xl font-extrabold text-brand-700" aria-live="polite">
               ⏱ {formatClock(elapsed)}
