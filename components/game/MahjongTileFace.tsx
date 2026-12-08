@@ -1,17 +1,17 @@
 import type { CSSProperties } from "react";
 import { getTileFace } from "@/lib/games/mahjong/tileFaces";
 
-/** 3x3 격자 위의 표준 점 배치 좌표. 원/조 패의 숫자(1~9)를 전통 도안처럼 배치한다. */
+/** 3x3 격자 위의 표준 점 배치 좌표(세로로 긴 패 모양에 맞춘 좌표). */
 const GRID: Record<string, [number, number]> = {
-  tl: [25, 25],
-  tm: [50, 25],
-  tr: [75, 25],
-  ml: [25, 50],
-  mm: [50, 50],
-  mr: [75, 50],
-  bl: [25, 75],
-  bm: [50, 75],
-  br: [75, 75],
+  tl: [25, 34],
+  tm: [50, 34],
+  tr: [75, 34],
+  ml: [25, 70],
+  mm: [50, 70],
+  mr: [75, 70],
+  bl: [25, 106],
+  bm: [50, 106],
+  br: [75, 106],
 };
 
 const DOT_LAYOUTS: Record<number, (keyof typeof GRID)[]> = {
@@ -26,16 +26,36 @@ const DOT_LAYOUTS: Record<number, (keyof typeof GRID)[]> = {
   9: ["tl", "tm", "tr", "ml", "mm", "mr", "bl", "bm", "br"],
 };
 
-function SuitGlyphs({ count, color, shape }: { count: number; color: string; shape: "circle" | "bar" }) {
+/** 전통 마작 패는 원 하나에도 빨강·파랑·초록이 섞여 들어가 화려하다 — 자리마다 색을 바꿔 그 느낌을 낸다. */
+const CIRCLE_PALETTE = ["#dc2626", "#1d4ed8", "#15803d", "#ea580c"];
+const BAMBOO_PALETTE = ["#15803d", "#dc2626", "#1d4ed8"];
+
+function SuitGlyphs({ count, shape }: { count: number; shape: "circle" | "bar" }) {
   const points = DOT_LAYOUTS[count] ?? DOT_LAYOUTS[9];
+  const palette = shape === "circle" ? CIRCLE_PALETTE : BAMBOO_PALETTE;
   return (
     <>
-      {points.map((key) => {
+      {points.map((key, i) => {
         const [x, y] = GRID[key];
+        const color = palette[i % palette.length];
         return shape === "circle" ? (
-          <circle key={key} cx={x} cy={y} r={8} fill={color} />
+          <g key={key}>
+            <circle cx={x} cy={y} r={9.5} fill={color} stroke="#1f2937" strokeWidth="1" strokeOpacity="0.25" />
+            <circle cx={x - 2.5} cy={y - 2.5} r={2.6} fill="#ffffff" opacity="0.55" />
+          </g>
         ) : (
-          <rect key={key} x={x - 4} y={y - 11} width={8} height={22} rx={3} fill={color} />
+          <rect
+            key={key}
+            x={x - 4.5}
+            y={y - 15}
+            width={9}
+            height={30}
+            rx={3.5}
+            fill={color}
+            stroke="#1f2937"
+            strokeWidth="0.75"
+            strokeOpacity="0.2"
+          />
         );
       })}
     </>
@@ -54,7 +74,7 @@ export default function MahjongTileFace({
   const face = getTileFace(faceId);
   return (
     <svg
-      viewBox="0 0 100 100"
+      viewBox="0 0 100 140"
       className={`font-brush-hanja ${className ?? ""}`}
       style={style}
       role="img"
@@ -71,35 +91,35 @@ export default function MahjongTileFace({
         x="3"
         y="3"
         width="94"
-        height="94"
+        height="134"
         rx="14"
         fill={`url(#tile-face-${faceId})`}
         stroke="#e4d9c2"
         strokeWidth="2"
       />
 
-      {face.suit === "circle" && <SuitGlyphs count={face.value ?? 1} color={face.color} shape="circle" />}
-      {face.suit === "bamboo" && <SuitGlyphs count={face.value ?? 1} color={face.color} shape="bar" />}
+      {face.suit === "circle" && <SuitGlyphs count={face.value ?? 1} shape="circle" />}
+      {face.suit === "bamboo" && <SuitGlyphs count={face.value ?? 1} shape="bar" />}
 
       {face.suit === "character" && (
         <>
-          <text x="50" y="44" textAnchor="middle" fontSize="34" fontWeight="400" fill={face.color}>
+          <text x="50" y="62" textAnchor="middle" fontSize="40" fontWeight="400" fill={face.color}>
             {face.hanja}
           </text>
-          <text x="50" y="80" textAnchor="middle" fontSize="26" fontWeight="400" fill="#1f2937">
+          <text x="50" y="112" textAnchor="middle" fontSize="32" fontWeight="400" fill="#1f2937">
             万
           </text>
         </>
       )}
 
       {(face.suit === "wind" || face.suit === "dragon") && face.hanja && (
-        <text x="50" y="66" textAnchor="middle" fontSize="48" fontWeight="400" fill={face.color}>
+        <text x="50" y="86" textAnchor="middle" fontSize="58" fontWeight="400" fill={face.color}>
           {face.hanja}
         </text>
       )}
 
       {face.suit === "dragon" && !face.hanja && (
-        <rect x="22" y="22" width="56" height="56" rx="8" fill="none" stroke={face.color} strokeWidth="5" />
+        <rect x="22" y="36" width="56" height="68" rx="10" fill="none" stroke={face.color} strokeWidth="5" />
       )}
     </svg>
   );

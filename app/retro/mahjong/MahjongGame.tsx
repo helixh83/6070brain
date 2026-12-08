@@ -163,7 +163,8 @@ export default function MahjongGame() {
     } else {
       const a = selectedId;
       setWrongIds(new Set([a, id]));
-      setSelectedId(null);
+      // 짝이 틀리면 처음부터 다시 고르게 하지 않고, 두 번째로 누른 패를 새 기준으로 삼아 바로 이어서 비교한다.
+      setSelectedId(id);
       setTimeout(() => setWrongIds(new Set()), 500);
     }
   }
@@ -259,10 +260,10 @@ export default function MahjongGame() {
             className="relative mx-auto"
             style={{
               display: "grid",
-              gridTemplateColumns: `repeat(${cols}, minmax(2.8rem, 1fr))`,
-              gridTemplateRows: `repeat(${rows}, minmax(3.3rem, 1fr))`,
+              gridTemplateColumns: `repeat(${cols}, minmax(2.6rem, 1fr))`,
+              gridTemplateRows: `repeat(${rows}, minmax(3.7rem, 1fr))`,
               gap: "3px",
-              maxWidth: `${cols * 4}rem`,
+              maxWidth: `${cols * 3.4}rem`,
             }}
           >
             {positions
@@ -303,7 +304,7 @@ export default function MahjongGame() {
                       transform: `translate(${p.layer * 5}px, ${-p.layer * 5 - 3}px)`,
                       boxShadow: tileShadow,
                     }}
-                    className={`flex aspect-square items-center justify-center rounded-xl border p-0.5 transition-transform duration-150 active:translate-y-0.5 ${
+                    className={`flex aspect-[3/4] items-center justify-center rounded-xl border p-0.5 transition-transform duration-150 active:translate-y-0.5 ${
                       wrong
                         ? "border-incorrect/60 bg-gradient-to-b from-white to-incorrect/10 cursor-pointer"
                         : hinted

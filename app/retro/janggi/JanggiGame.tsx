@@ -234,7 +234,8 @@ export default function JanggiGame() {
                   >
                     {cell && (
                       <Disc3D
-                        className="h-[74%] w-[74%]"
+                        className="h-[82%] w-[82%]"
+                        shape="hex"
                         depth={7}
                         tilt={3}
                         edgeColor={cell.color === "blue" ? "#062a40" : "#4c0a0a"}
@@ -244,9 +245,8 @@ export default function JanggiGame() {
                             : "radial-gradient(circle at 32% 26%, #fda4af, #7f1d1d 78%)"
                         }
                         faceBoxShadow="inset 0 -4px 5px rgba(0,0,0,0.4), inset 0 2px 2px rgba(255,255,255,0.5)"
-                        faceClassName={`font-brush-hanja text-xl text-white sm:text-2xl ${
-                          isLastFrom || isLastTo ? "ring-2 ring-offset-1 ring-correct" : ""
-                        }`}
+                        faceClassName="font-brush-hanja text-xl text-white sm:text-2xl"
+                        glow={isLastFrom || isLastTo ? "var(--color-correct)" : undefined}
                       >
                         {label}
                       </Disc3D>
