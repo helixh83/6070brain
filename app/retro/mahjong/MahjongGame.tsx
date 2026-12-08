@@ -7,7 +7,15 @@ import GameResultCard from "@/components/game/GameResultCard";
 import { useGameRecord } from "@/hooks/useGameRecord";
 import { getGameById, GAMES } from "@/data/games";
 import { formatClock } from "@/lib/scoring";
-import { boardSize, buildLayout, blockedReason, isFree, type TilePosition } from "@/lib/games/mahjong/layout";
+import {
+  boardSize,
+  buildLayout,
+  blockedReason,
+  isFree,
+  SHAPE_BY_DIFFICULTY,
+  SHAPE_LABELS,
+  type TilePosition,
+} from "@/lib/games/mahjong/layout";
 import { buildSolvableDeal } from "@/lib/games/mahjong/deal";
 import { loadBestTimes, saveBestTimeIfBetter } from "@/lib/games/mahjong/bestTime";
 import { getTileFace } from "@/lib/games/mahjong/tileFaces";
@@ -15,11 +23,17 @@ import MahjongTileFace from "@/components/game/MahjongTileFace";
 import { extrudeShadow } from "@/lib/ui/pieceDepth";
 import type { Difficulty, GameStatus } from "@/lib/types";
 
-const DIFFICULTY_OPTIONS: DifficultyOption[] = [
-  { value: "easy", label: "쉬움", helper: "패 40장 · 2층" },
-  { value: "normal", label: "보통", helper: "패 62장 · 2층" },
-  { value: "hard", label: "어려움", helper: "패 74장 · 3층" },
-];
+const DIFFICULTY_LABELS: Record<Difficulty, string> = { easy: "쉬움", normal: "보통", hard: "어려움" };
+
+const DIFFICULTY_OPTIONS: DifficultyOption[] = (["easy", "normal", "hard"] as const).map((value) => {
+  const positions = buildLayout(value);
+  const layers = new Set(positions.map((p) => p.layer)).size;
+  return {
+    value,
+    label: DIFFICULTY_LABELS[value],
+    helper: `${SHAPE_LABELS[SHAPE_BY_DIFFICULTY[value]]} · 패 ${positions.length}장 · ${layers}층`,
+  };
+});
 
 function findMatchablePair(
   positions: TilePosition[],

@@ -257,8 +257,8 @@ export default function JanggiGame() {
                     style={{
                       left: `${left}%`,
                       top: `${top}%`,
-                      width: "clamp(1.6rem, 9%, 2.8rem)",
-                      height: "clamp(1.6rem, 9%, 2.8rem)",
+                      width: "clamp(2.2rem, 11%, 3.8rem)",
+                      height: "clamp(2.2rem, 11%, 3.8rem)",
                     }}
                     aria-label={
                       cell
@@ -274,8 +274,7 @@ export default function JanggiGame() {
                         tilt={3}
                         edgeColor="#d8c9a3"
                         faceBackground="#f8f1dc"
-                        faceBoxShadow="inset 0 -3px 4px rgba(0,0,0,0.15), inset 0 2px 2px rgba(255,255,255,0.8)"
-                        faceClassName={`font-brush-hanja text-xl sm:text-2xl ${
+                        faceClassName={`font-brush-hanja text-2xl sm:text-3xl ${
                           cell.color === "blue" ? "text-emerald-700" : "text-red-700"
                         }`}
                         glow={
