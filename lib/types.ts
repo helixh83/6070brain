@@ -38,6 +38,8 @@ export interface RecordStore {
   activities: ActivityRecord[];
   streak: StreakInfo;
   bestScores: Record<string, number>;
+  /** 게임별, 난이도별 최고 기록(가장 짧은 시간, 초). recordType이 "time"인 게임에서 사용한다. */
+  bestTimes: Record<string, Partial<Record<Difficulty, number>>>;
 }
 
 export type GameStatus = "READY" | "PLAYING" | "RESULT";

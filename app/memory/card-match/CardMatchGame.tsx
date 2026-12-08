@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Button from "@/components/common/Button";
 import DifficultySelector, { DifficultyOption } from "@/components/game/DifficultySelector";
 import GameResultCard from "@/components/game/GameResultCard";
-import { useGameRecord } from "@/hooks/useGameRecord";
+import { useGameRecord, type RecordResultOutcome } from "@/hooks/useGameRecord";
 import { getGameById, GAMES } from "@/data/games";
 import { getTileFace, TILE_FACES } from "@/lib/games/mahjong/tileFaces";
 import MahjongTileFace from "@/components/game/MahjongTileFace";
@@ -40,7 +40,7 @@ function buildDeck(count: number): Card[] {
 export default function CardMatchGame() {
   const game = getGameById("card-match")!;
   const related = GAMES.filter((g) => g.id !== game.id).slice(0, 3);
-  const { bestScore, recordResult, resetSaved } = useGameRecord(game.id);
+  const { recordResult, resetSaved } = useGameRecord(game.id);
 
   const [status, setStatus] = useState<GameStatus>("READY");
   const [difficulty, setDifficulty] = useState<Difficulty>("normal");
@@ -49,6 +49,7 @@ export default function CardMatchGame() {
   const [attempts, setAttempts] = useState(0);
   const [locked, setLocked] = useState(false);
   const [finalDuration, setFinalDuration] = useState(0);
+  const [outcome, setOutcome] = useState<RecordResultOutcome | null>(null);
   const startedAt = useRef<number>(0);
 
   function startGame() {
@@ -106,7 +107,7 @@ export default function CardMatchGame() {
   useEffect(() => {
     if (status === "PLAYING" && allMatched) {
       const duration = Math.round((Date.now() - startedAt.current) / 1000);
-      recordResult({ score: finalScore, maxScore: 100, difficulty, duration, success: true });
+      setOutcome(recordResult({ score: finalScore, maxScore: 100, difficulty, duration, success: true }));
       setFinalDuration(duration);
       setStatus("RESULT");
     }
@@ -160,13 +161,14 @@ export default function CardMatchGame() {
         </div>
       )}
 
-      {status === "RESULT" && (
+      {status === "RESULT" && outcome && (
         <GameResultCard
           score={finalScore}
           maxScore={100}
-          bestScore={bestScore}
+          bestScore={outcome.bestScore}
           duration={finalDuration}
           success={true}
+          isNewBestScore={outcome.isNewBestScore}
           message={`총 ${attempts}번 시도해서 모든 카드를 맞추셨어요.`}
           onRetry={() => setStatus("READY")}
           relatedGames={related}

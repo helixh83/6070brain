@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Button from "@/components/common/Button";
 import DifficultySelector, { DifficultyOption } from "@/components/game/DifficultySelector";
 import GameResultCard from "@/components/game/GameResultCard";
-import { useGameRecord } from "@/hooks/useGameRecord";
+import { useGameRecord, type RecordResultOutcome } from "@/hooks/useGameRecord";
 import { getGameById, GAMES } from "@/data/games";
 import {
   BOARD_SIZE,
@@ -15,7 +15,6 @@ import {
   type Stone,
 } from "@/lib/games/omok/board";
 import { pickAiMove } from "@/lib/games/omok/ai";
-import Disc3D from "@/components/game/Disc3D";
 import type { Difficulty, GameStatus } from "@/lib/types";
 
 const DIFFICULTY_OPTIONS: DifficultyOption[] = [
@@ -51,7 +50,7 @@ function rebuildBoard(history: Move[]): Cell[][] {
 export default function OmokGame() {
   const game = getGameById("omok")!;
   const related = GAMES.filter((g) => g.id !== game.id).slice(0, 3);
-  const { bestScore, recordResult, resetSaved } = useGameRecord(game.id);
+  const { recordResult, resetSaved } = useGameRecord(game.id);
 
   const [status, setStatus] = useState<GameStatus>("READY");
   const [difficulty, setDifficulty] = useState<Difficulty>("normal");
@@ -63,6 +62,7 @@ export default function OmokGame() {
   const [result, setResult] = useState<Result | null>(null);
   const [undosUsed, setUndosUsed] = useState(0);
   const [finalDuration, setFinalDuration] = useState(0);
+  const [recordOutcome, setRecordOutcome] = useState<RecordResultOutcome | null>(null);
   const startedAt = useRef<number>(0);
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -89,7 +89,7 @@ export default function OmokGame() {
     // eslint-disable-next-line react-hooks/purity
     const duration = Math.round((Date.now() - startedAt.current) / 1000);
     const score = outcome === "human" ? Math.max(60, 100 - undosUsed * 5) : outcome === "draw" ? 50 : 20;
-    recordResult({ score, maxScore: 100, difficulty, duration, success: outcome === "human" });
+    setRecordOutcome(recordResult({ score, maxScore: 100, difficulty, duration, success: outcome === "human" }));
     setResult(outcome);
     setFinalDuration(duration);
     setStatus("RESULT");
@@ -214,16 +214,12 @@ export default function OmokGame() {
                     aria-label={cell ? `${row + 1}행 ${col + 1}열, ${cell === "black" ? "검은 돌" : "흰 돌"}` : `${row + 1}행 ${col + 1}열에 돌 놓기`}
                   >
                     {cell && (
-                      <Disc3D
-                        className="h-[88%] w-[88%]"
-                        depth={6}
-                        tilt={3}
-                        edgeColor={cell === "black" ? "#05060a" : "#aab0ba"}
-                        faceBackground={cell === "black" ? "#111317" : "#f5f5f5"}
-                        faceBoxShadow={`inset 0 -3px 4px rgba(0,0,0,${cell === "black" ? 0.6 : 0.2}), inset 0 2px 2px rgba(255,255,255,${
-                          cell === "black" ? 0.25 : 0.9
-                        })`}
-                        faceClassName={isLast ? "ring-2 ring-brand-600" : ""}
+                      <span
+                        className={`block h-[88%] w-[88%] rounded-full ${isLast ? "ring-2 ring-brand-600" : ""}`}
+                        style={{
+                          background: cell === "black" ? "#111317" : "#f5f5f5",
+                          boxShadow: "0 1px 2px rgba(0,0,0,0.4)",
+                        }}
                       />
                     )}
                   </button>
@@ -243,13 +239,14 @@ export default function OmokGame() {
         </div>
       )}
 
-      {status === "RESULT" && (
+      {status === "RESULT" && recordOutcome && (
         <GameResultCard
           score={result === "human" ? Math.max(60, 100 - undosUsed * 5) : result === "draw" ? 50 : 20}
           maxScore={100}
-          bestScore={bestScore}
+          bestScore={recordOutcome.bestScore}
           duration={finalDuration}
           success={result === "human"}
+          isNewBestScore={recordOutcome.isNewBestScore}
           message={
             result === "human"
               ? "축하합니다! 오목에서 이기셨어요. 🎉"

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Button from "@/components/common/Button";
 import GameResultCard from "@/components/game/GameResultCard";
-import { useGameRecord } from "@/hooks/useGameRecord";
+import { useGameRecord, type RecordResultOutcome } from "@/hooks/useGameRecord";
 import { getGameById, GAMES } from "@/data/games";
 import type { Difficulty, GameStatus } from "@/lib/types";
 
@@ -29,7 +29,7 @@ function bucketDifficulty(reached: number): Difficulty {
 export default function NumberMemoryGame() {
   const game = getGameById("number-memory")!;
   const related = GAMES.filter((g) => g.id !== game.id).slice(0, 3);
-  const { bestScore, recordResult, resetSaved } = useGameRecord(game.id);
+  const { recordResult, resetSaved } = useGameRecord(game.id);
 
   const [status, setStatus] = useState<GameStatus>("READY");
   const [digitCount, setDigitCount] = useState(START_DIGITS);
@@ -41,6 +41,7 @@ export default function NumberMemoryGame() {
   const [lastResult, setLastResult] = useState<"correct" | "wrong" | null>(null);
   const [finalReached, setFinalReached] = useState(0);
   const [finalDuration, setFinalDuration] = useState(0);
+  const [outcome, setOutcome] = useState<RecordResultOutcome | null>(null);
   const startedAt = useRef<number>(0);
 
   useEffect(() => {
@@ -107,13 +108,15 @@ export default function NumberMemoryGame() {
 
   function finishGame(reached: number) {
     const duration = Math.round((Date.now() - startedAt.current) / 1000);
-    recordResult({
-      score: reached,
-      maxScore: RESULT_MAX_SCORE,
-      difficulty: bucketDifficulty(reached),
-      duration,
-      success: reached >= START_DIGITS,
-    });
+    setOutcome(
+      recordResult({
+        score: reached,
+        maxScore: RESULT_MAX_SCORE,
+        difficulty: bucketDifficulty(reached),
+        duration,
+        success: reached >= START_DIGITS,
+      })
+    );
     setFinalReached(reached);
     setFinalDuration(duration);
     setStatus("RESULT");
@@ -209,13 +212,14 @@ export default function NumberMemoryGame() {
         </div>
       )}
 
-      {status === "RESULT" && (
+      {status === "RESULT" && outcome && (
         <GameResultCard
           score={finalReached}
           maxScore={RESULT_MAX_SCORE}
-          bestScore={bestScore}
+          bestScore={outcome.bestScore}
           duration={finalDuration}
           success={finalReached >= START_DIGITS}
+          isNewBestScore={outcome.isNewBestScore}
           message={
             finalReached > 0
               ? `틀리지 않고 ${finalReached}자리 숫자까지 기억하셨어요.`

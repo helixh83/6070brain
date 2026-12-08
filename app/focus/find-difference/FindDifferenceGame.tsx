@@ -11,7 +11,7 @@ import {
   ATTRACTION_META,
   type AttractionId,
 } from "@/lib/games/find-difference/attractions";
-import { useGameRecord } from "@/hooks/useGameRecord";
+import { useGameRecord, type RecordResultOutcome } from "@/hooks/useGameRecord";
 import { getGameById, GAMES } from "@/data/games";
 import type { Difficulty, GameStatus } from "@/lib/types";
 
@@ -39,7 +39,7 @@ function pickDifferences(scene: AttractionId, count: number): Set<string> {
 export default function FindDifferenceGame() {
   const game = getGameById("find-difference")!;
   const related = GAMES.filter((g) => g.id !== game.id).slice(0, 3);
-  const { bestScore, recordResult, resetSaved } = useGameRecord(game.id);
+  const { recordResult, resetSaved } = useGameRecord(game.id);
 
   const [status, setStatus] = useState<GameStatus>("READY");
   const [difficulty, setDifficulty] = useState<Difficulty>("normal");
@@ -48,6 +48,7 @@ export default function FindDifferenceGame() {
   const [foundIds, setFoundIds] = useState<Set<string>>(new Set());
   const [wrongFlash, setWrongFlash] = useState(0);
   const [finalDuration, setFinalDuration] = useState(0);
+  const [outcome, setOutcome] = useState<RecordResultOutcome | null>(null);
   const startedAt = useRef<number>(0);
   const rightRef = useRef<HTMLDivElement>(null);
 
@@ -88,7 +89,7 @@ export default function FindDifferenceGame() {
       setFoundIds(next);
       if (next.size === differentIds.size) {
         const duration = Math.round((Date.now() - startedAt.current) / 1000);
-        recordResult({ score: 100, maxScore: 100, difficulty, duration, success: true });
+        setOutcome(recordResult({ score: 100, maxScore: 100, difficulty, duration, success: true }));
         setFinalDuration(duration);
         setStatus("RESULT");
       }
@@ -154,13 +155,17 @@ export default function FindDifferenceGame() {
         </div>
       )}
 
-      {status === "RESULT" && (
+      {status === "RESULT" && outcome && (
         <GameResultCard
           score={100}
           maxScore={100}
-          bestScore={bestScore}
+          bestScore={0}
           duration={finalDuration}
           success={true}
+          recordType="time"
+          bestTime={outcome.bestTime}
+          isNewBestTime={outcome.isNewBestTime}
+          isFirstBestTime={outcome.isFirstBestTime}
           message={`${differentIds.size}개의 다른 점을 모두 찾으셨어요.`}
           onRetry={() => setStatus("READY")}
           relatedGames={related}

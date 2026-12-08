@@ -1,4 +1,4 @@
-import type { ActivityRecord, RecordStore } from "./types";
+import type { ActivityRecord, Difficulty, RecordStore } from "./types";
 import { daysBetween, todayKey } from "./date";
 
 const STORAGE_KEY = "brainlife.record.v1";
@@ -11,6 +11,7 @@ function emptyStore(): RecordStore {
     activities: [],
     streak: { current: 0, lastPlayedAt: null },
     bestScores: {},
+    bestTimes: {},
   };
 }
 
@@ -41,6 +42,7 @@ export function loadRecordStore(): RecordStore {
       activities: parsed.activities ?? [],
       streak: parsed.streak ?? { current: 0, lastPlayedAt: null },
       bestScores: parsed.bestScores ?? {},
+      bestTimes: parsed.bestTimes ?? {},
     };
   } catch {
     return emptyStore();
@@ -89,6 +91,16 @@ export function saveActivity(record: Omit<ActivityRecord, "playedAt"> & { played
     bestScores[activity.gameId] = activity.score;
   }
 
+  const bestTimes = { ...store.bestTimes };
+  if (activity.success) {
+    const gameBestTimes = { ...bestTimes[activity.gameId] };
+    const prevBestTime = gameBestTimes[activity.difficulty];
+    if (prevBestTime === undefined || activity.duration < prevBestTime) {
+      gameBestTimes[activity.difficulty] = activity.duration;
+      bestTimes[activity.gameId] = gameBestTimes;
+    }
+  }
+
   const streak = nextStreak(store, playedAt);
 
   const next: RecordStore = {
@@ -96,6 +108,7 @@ export function saveActivity(record: Omit<ActivityRecord, "playedAt"> & { played
     activities,
     streak,
     bestScores,
+    bestTimes,
   };
   saveRecordStore(next);
   return next;
@@ -114,11 +127,16 @@ export function getBestScore(store: RecordStore, gameId: string): number {
   return store.bestScores[gameId] ?? 0;
 }
 
-/** 시간으로 기록하는 게임(recordType: "time")의 최고 기록(가장 짧은 시간, 초)을 구한다. */
-export function getBestTime(store: RecordStore, gameId: string): number | null {
-  const durations = store.activities
-    .filter((a) => a.gameId === gameId && a.success)
-    .map((a) => a.duration);
-  if (durations.length === 0) return null;
-  return Math.min(...durations);
+/**
+ * 시간으로 기록하는 게임(recordType: "time")의 최고 기록(가장 짧은 시간, 초)을 구한다.
+ * difficulty를 주면 같은 난이도 안에서의 최고 기록을, 생략하면 모든 난이도를 통틀어 가장
+ * 빨랐던 기록을 돌려준다(기록 화면의 전체 요약 등 난이도 구분이 필요 없는 곳에서 사용).
+ */
+export function getBestTime(store: RecordStore, gameId: string, difficulty?: Difficulty): number | null {
+  const gameBestTimes = store.bestTimes[gameId];
+  if (!gameBestTimes) return null;
+  if (difficulty) return gameBestTimes[difficulty] ?? null;
+  const values = Object.values(gameBestTimes).filter((v): v is number => v !== undefined);
+  if (values.length === 0) return null;
+  return Math.min(...values);
 }
