@@ -109,6 +109,18 @@ export const GAMES: GameMeta[] = [
     emoji: "⚫",
     seoKeyword: "오목 게임",
   },
+  {
+    id: "janggi",
+    title: "장기 한판",
+    shortDescription: "컴퓨터를 상대로 궁을 지키며 승부를 겨뤄보세요.",
+    longDescription:
+      "차, 포, 마, 상 등 다양한 말을 움직여 상대의 궁을 꼼짝 못하게 만들면 이기는 추억의 장기 게임입니다.",
+    category: "retro",
+    categoryLabel: CATEGORY_LABELS.retro,
+    href: "/retro/janggi",
+    emoji: "🧩",
+    seoKeyword: "장기 게임",
+  },
 ];
 
 export function getGameById(id: string): GameMeta | undefined {

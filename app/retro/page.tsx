@@ -13,8 +13,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/retro" },
 };
 
-const COMING_SOON = [{ title: "장기 한판", description: "추억의 한국 장기를 웹에서 즐겨보세요", emoji: "🧩" }];
-
 export default function RetroHubPage() {
   const games = getGamesByCategory("retro");
 
@@ -30,25 +28,6 @@ export default function RetroHubPage() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {games.map((game) => (
           <GameCard key={game.id} game={game} />
-        ))}
-        {COMING_SOON.map((item) => (
-          <div
-            key={item.title}
-            className="flex min-h-[9.5rem] flex-col justify-between rounded-2xl border border-dashed border-ink-300 bg-sand/60 p-5"
-          >
-            <div className="flex items-start justify-between gap-2">
-              <span aria-hidden="true" className="text-3xl opacity-60">
-                {item.emoji}
-              </span>
-              <span className="rounded-full bg-white/70 px-3 py-1 text-sm font-semibold text-ink-500">
-                준비중
-              </span>
-            </div>
-            <div>
-              <h3 className="mt-3 text-xl font-bold text-ink-500">{item.title}</h3>
-              <p className="mt-1 text-base text-ink-500">{item.description}</p>
-            </div>
-          </div>
         ))}
       </div>
     </div>
