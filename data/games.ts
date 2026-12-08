@@ -85,6 +85,18 @@ export const GAMES: GameMeta[] = [
     emoji: "💡",
     seoKeyword: "초성 퀴즈",
   },
+  {
+    id: "mahjong",
+    title: "오늘의 마작",
+    shortDescription: "같은 그림의 패 두 개를 찾아 모두 제거해보세요.",
+    longDescription:
+      "혼자서 부담 없이 즐기는 1인용 마작 솔리테어입니다. 스스로 기록을 단축하는 재미를 느껴보세요.",
+    category: "retro",
+    categoryLabel: CATEGORY_LABELS.retro,
+    href: "/retro/mahjong",
+    emoji: "🀄",
+    seoKeyword: "마작 게임",
+  },
 ];
 
 export function getGameById(id: string): GameMeta | undefined {

@@ -15,3 +15,11 @@ export function formatDuration(seconds: number): string {
 export function formatWon(amount: number): string {
   return `${amount.toLocaleString("ko-KR")}원`;
 }
+
+/** 00:00 형식의 시계 표시. 실시간 타이머 등에 사용한다. */
+export function formatClock(seconds: number): string {
+  const s = Math.max(0, Math.round(seconds));
+  const m = Math.floor(s / 60);
+  const rest = s % 60;
+  return `${String(m).padStart(2, "0")}:${String(rest).padStart(2, "0")}`;
+}

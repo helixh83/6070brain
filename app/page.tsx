@@ -33,6 +33,9 @@ export default function HomePage() {
           <Link href="/memory/number-memory">
             <Button variant="secondary">기억력 게임하기</Button>
           </Link>
+          <Link href="/retro">
+            <Button variant="secondary">추억의 놀이터 가기</Button>
+          </Link>
         </div>
       </section>
 
