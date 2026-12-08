@@ -29,14 +29,27 @@ const DIFFICULTY_OPTIONS: DifficultyOption[] = [
 
 const QUIZ_LENGTH = 5;
 
+function shuffleArray<T>(items: T[]): T[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
 function pickQuestions(difficulty: Difficulty): Proverb[] {
   const pool = (proverbs as Proverb[]).filter((p) => {
     if (difficulty === "easy") return p.difficulty === "easy";
     if (difficulty === "normal") return p.difficulty !== "hard";
     return true;
   });
-  const shuffled = [...pool].sort(() => Math.random() - 0.5);
-  return shuffled.slice(0, Math.min(QUIZ_LENGTH, shuffled.length));
+  const shuffled = shuffleArray(pool);
+  // 선택지 데이터에서 정답이 항상 1번(배열의 첫 항목)이므로, 매 문제마다 선택지 순서를 섞는다.
+  return shuffled.slice(0, Math.min(QUIZ_LENGTH, shuffled.length)).map((p) => ({
+    ...p,
+    choices: shuffleArray(p.choices),
+  }));
 }
 
 export default function ProverbQuizGame() {

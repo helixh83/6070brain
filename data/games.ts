@@ -38,6 +38,7 @@ export const GAMES: GameMeta[] = [
     href: "/memory/card-match",
     emoji: "🃏",
     seoKeyword: "카드 짝 맞추기",
+    recordType: "time",
   },
   {
     id: "find-difference",

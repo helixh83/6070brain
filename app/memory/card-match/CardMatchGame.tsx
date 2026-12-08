@@ -165,10 +165,13 @@ export default function CardMatchGame() {
         <GameResultCard
           score={finalScore}
           maxScore={100}
-          bestScore={outcome.bestScore}
+          bestScore={0}
           duration={finalDuration}
           success={true}
-          isNewBestScore={outcome.isNewBestScore}
+          recordType="time"
+          bestTime={outcome.bestTime}
+          isNewBestTime={outcome.isNewBestTime}
+          isFirstBestTime={outcome.isFirstBestTime}
           message={`총 ${attempts}번 시도해서 모든 카드를 맞추셨어요.`}
           onRetry={() => setStatus("READY")}
           relatedGames={related}

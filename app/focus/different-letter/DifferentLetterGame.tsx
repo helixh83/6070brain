@@ -59,7 +59,7 @@ export default function DifferentLetterGame() {
     if (index === targetIndex) {
       // handlePick은 클릭 이벤트 핸들러에서만 호출되며 렌더링 중에는 호출되지 않는다.
       // eslint-disable-next-line react-hooks/purity
-      const duration = Math.round((Date.now() - startedAt.current) / 1000);
+      const duration = Math.round((Date.now() - startedAt.current) / 100) / 10;
       const score = attempts === 0 ? 100 : Math.max(50, 100 - attempts * 15);
       setOutcome(recordResult({ score, maxScore: 100, difficulty, duration, success: true }));
       setFinalDuration(duration);
