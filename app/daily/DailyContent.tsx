@@ -27,6 +27,17 @@ export default function DailyContent() {
   const todayActivities = getTodayActivities(store, dateKey);
   const completedIds = new Set(todayActivities.map((a) => a.gameId));
 
+  const yesterday = new Date(dateKey + "T00:00:00");
+  yesterday.setDate(yesterday.getDate() - 1);
+  const yesterdayKey = todayKey(yesterday);
+  const yesterdayActivities = getTodayActivities(store, yesterdayKey);
+
+  const todayScore = todayActivities.reduce((sum, a) => sum + a.score, 0);
+  const yesterdayScore = yesterdayActivities.reduce((sum, a) => sum + a.score, 0);
+  const hasYesterdayRecord = yesterdayActivities.length > 0;
+  const scoreDiff = todayScore - yesterdayScore;
+  const countDiff = todayActivities.length - yesterdayActivities.length;
+
   return (
     <div>
       <p className="text-lg font-semibold text-brand-600">{formatKoreanDate(dateKey)}</p>
@@ -41,6 +52,19 @@ export default function DailyContent() {
         </span>
         <span className="text-lg text-ink-700">연속 참여일: {store.streak.current}일</span>
       </div>
+
+      {hasYesterdayRecord && (
+        <div className="mt-3 rounded-2xl bg-sky-100 p-4 text-base text-ink-700">
+          <p className="font-bold text-sky-500">어제와 비교해보세요</p>
+          <p className="mt-1">
+            어제는 활동 {yesterdayActivities.length}개 · 총점 {yesterdayScore}점이었어요.{" "}
+            {countDiff > 0 && `오늘은 활동을 ${countDiff}개 더 하셨네요!`}
+            {countDiff === 0 && todayActivities.length > 0 && "오늘도 어제만큼 활동하고 계세요."}
+            {countDiff < 0 && "오늘도 조금만 더 해보시면 어제만큼 채울 수 있어요."}
+            {scoreDiff > 0 && ` 점수도 어제보다 ${scoreDiff}점 올랐어요. 👏`}
+          </p>
+        </div>
+      )}
 
       <div className="mt-6 grid gap-4 sm:grid-cols-3">
         {recommendations.map((game, i) => {

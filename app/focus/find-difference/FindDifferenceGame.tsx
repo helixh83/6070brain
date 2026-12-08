@@ -4,7 +4,7 @@ import { useRef, useState, MouseEvent, TouchEvent } from "react";
 import Button from "@/components/common/Button";
 import DifficultySelector, { DifficultyOption } from "@/components/game/DifficultySelector";
 import GameResultCard from "@/components/game/GameResultCard";
-import SceneIllustration, { SCENE_FEATURES } from "@/components/game/SceneIllustration";
+import SceneIllustration, { SCENE_FEATURES, SCENE_IDS, SceneId } from "@/components/game/SceneIllustration";
 import { useGameRecord } from "@/hooks/useGameRecord";
 import { getGameById, GAMES } from "@/data/games";
 import type { Difficulty, GameStatus } from "@/lib/types";
@@ -17,8 +17,12 @@ const DIFFICULTY_OPTIONS: DifficultyOption[] = [
 
 const DIFF_COUNT: Record<Difficulty, number> = { easy: 3, normal: 4, hard: 5 };
 
-function pickDifferences(count: number): Set<string> {
-  const ids = SCENE_FEATURES.map((f) => f.id);
+function pickScene(): SceneId {
+  return SCENE_IDS[Math.floor(Math.random() * SCENE_IDS.length)];
+}
+
+function pickDifferences(scene: SceneId, count: number): Set<string> {
+  const ids = SCENE_FEATURES[scene].map((f) => f.id);
   for (let i = ids.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [ids[i], ids[j]] = [ids[j], ids[i]];
@@ -33,6 +37,7 @@ export default function FindDifferenceGame() {
 
   const [status, setStatus] = useState<GameStatus>("READY");
   const [difficulty, setDifficulty] = useState<Difficulty>("easy");
+  const [scene, setScene] = useState<SceneId>("yard");
   const [differentIds, setDifferentIds] = useState<Set<string>>(new Set());
   const [foundIds, setFoundIds] = useState<Set<string>>(new Set());
   const [wrongFlash, setWrongFlash] = useState(0);
@@ -42,7 +47,9 @@ export default function FindDifferenceGame() {
 
   function startGame() {
     resetSaved();
-    setDifferentIds(pickDifferences(DIFF_COUNT[difficulty]));
+    const nextScene = pickScene();
+    setScene(nextScene);
+    setDifferentIds(pickDifferences(nextScene, DIFF_COUNT[difficulty]));
     setFoundIds(new Set());
     setWrongFlash(0);
     startedAt.current = Date.now();
@@ -59,7 +66,7 @@ export default function FindDifferenceGame() {
     const py = ((point.clientY - rect.top) / rect.height) * 100;
 
     let hit: string | null = null;
-    for (const f of SCENE_FEATURES) {
+    for (const f of SCENE_FEATURES[scene]) {
       if (!differentIds.has(f.id) || foundIds.has(f.id)) continue;
       const dx = px - f.x;
       const dy = py - f.y;
@@ -100,7 +107,7 @@ export default function FindDifferenceGame() {
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="overflow-hidden rounded-xl border border-sand">
-              <SceneIllustration differentIds={new Set()} className="block w-full" />
+              <SceneIllustration scene={scene} differentIds={new Set()} className="block w-full" />
             </div>
             <div
               ref={rightRef}
@@ -108,8 +115,10 @@ export default function FindDifferenceGame() {
               onTouchStart={handleClick}
               className="relative cursor-pointer overflow-hidden rounded-xl border border-sand"
             >
-              <SceneIllustration differentIds={differentIds} className="block w-full" />
-              {SCENE_FEATURES.filter((f) => differentIds.has(f.id) && foundIds.has(f.id)).map((f) => (
+              <SceneIllustration scene={scene} differentIds={differentIds} className="block w-full" />
+              {SCENE_FEATURES[scene]
+                .filter((f) => differentIds.has(f.id) && foundIds.has(f.id))
+                .map((f) => (
                 <span
                   key={f.id}
                   aria-hidden="true"

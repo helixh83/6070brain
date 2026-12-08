@@ -15,9 +15,15 @@ const DIFFICULTY_OPTIONS: DifficultyOption[] = [
   { value: "hard", label: "어려움", helper: "숫자 5~6개" },
 ];
 
-const DIGIT_COUNT: Record<Difficulty, number> = { easy: 3, normal: 4, hard: 6 };
 const SHOW_MS: Record<Difficulty, number> = { easy: 3000, normal: 3500, hard: 4500 };
 const ROUNDS = 3;
+
+/** 어려움 난이도는 라운드마다 5개 또는 6개 중 하나를 무작위로 사용한다. */
+function digitCountFor(difficulty: Difficulty): number {
+  if (difficulty === "easy") return 3;
+  if (difficulty === "normal") return 4;
+  return Math.random() < 0.5 ? 5 : 6;
+}
 
 function randomDigits(count: number): number[] {
   return Array.from({ length: count }, () => Math.floor(Math.random() * 10));
@@ -58,7 +64,7 @@ export default function NumberMemoryGame() {
   }
 
   function beginRound() {
-    setDigits(randomDigits(DIGIT_COUNT[difficulty]));
+    setDigits(randomDigits(digitCountFor(difficulty)));
     setInput([]);
     setPhase("show");
   }
