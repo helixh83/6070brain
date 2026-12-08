@@ -240,9 +240,11 @@ export default function MahjongGame() {
             </p>
           </div>
 
-          {blockedMessage && (
-            <p className="mb-3 rounded-xl bg-sand p-3 text-base font-bold text-ink-700">{blockedMessage}</p>
-          )}
+          <div className="mb-3 min-h-[3rem]" aria-live="polite">
+            {blockedMessage && (
+              <p className="rounded-xl bg-sand p-3 text-base font-bold text-ink-700">{blockedMessage}</p>
+            )}
+          </div>
           {deadlocked && (
             <div className="mb-3 rounded-xl bg-incorrect/10 p-3 text-base font-bold text-incorrect">
               선택할 수 있는 짝이 없어요! 패를 다시 섞어볼까요?
@@ -256,10 +258,10 @@ export default function MahjongGame() {
             className="relative mx-auto"
             style={{
               display: "grid",
-              gridTemplateColumns: `repeat(${cols}, minmax(2.2rem, 1fr))`,
-              gridTemplateRows: `repeat(${rows}, minmax(2.6rem, 1fr))`,
-              gap: "2px",
-              maxWidth: `${cols * 3.2}rem`,
+              gridTemplateColumns: `repeat(${cols}, minmax(2.8rem, 1fr))`,
+              gridTemplateRows: `repeat(${rows}, minmax(3.3rem, 1fr))`,
+              gap: "3px",
+              maxWidth: `${cols * 4}rem`,
             }}
           >
             {positions
@@ -270,6 +272,15 @@ export default function MahjongGame() {
                 const wrong = wrongIds.has(p.id);
                 const hinted = hintIds.has(p.id);
                 const faceId = symbolById.get(p.id);
+                const tileShadow = wrong
+                  ? "inset 0 1.5px 0 rgba(255,255,255,0.85), inset 0 -3px 3px rgba(185,28,28,0.25), 0 3px 0 rgba(120,30,30,0.55), 0 5px 7px rgba(0,0,0,0.3)"
+                  : hinted
+                    ? "inset 0 1.5px 0 rgba(255,255,255,0.85), inset 0 -3px 3px rgba(21,128,61,0.25), 0 3px 0 rgba(20,90,45,0.55), 0 5px 7px rgba(0,0,0,0.3)"
+                    : selected
+                      ? "inset 0 1.5px 0 rgba(255,255,255,0.9), inset 0 -3px 3px rgba(67,56,202,0.25), 0 3px 0 rgba(55,45,160,0.55), 0 5px 7px rgba(0,0,0,0.3)"
+                      : free
+                        ? "inset 0 1.5px 0 rgba(255,255,255,0.95), inset 0 -3px 3px rgba(0,0,0,0.06), 0 3px 0 rgba(170,160,140,0.8), 0 5px 7px rgba(0,0,0,0.3)"
+                        : "inset 0 1px 0 rgba(255,255,255,0.3), inset 0 -2px 2px rgba(0,0,0,0.2), 0 2px 0 rgba(60,60,60,0.5), 0 3px 4px rgba(0,0,0,0.25)";
                 return (
                   <button
                     key={p.id}
@@ -278,23 +289,31 @@ export default function MahjongGame() {
                       gridColumnStart: p.col + 1,
                       gridRowStart: p.row + 1,
                       zIndex: p.layer + 1,
-                      transform: `translate(${p.layer * 5}px, ${-p.layer * 5}px)`,
+                      transform: `translate(${p.layer * 5}px, ${-p.layer * 5 - 3}px)`,
+                      boxShadow: tileShadow,
                     }}
-                    className={`flex aspect-square items-center justify-center rounded-lg border-2 p-0.5 shadow-sm transition ${
+                    className={`flex aspect-square items-center justify-center rounded-xl border p-0.5 transition-transform duration-150 active:translate-y-0.5 ${
                       wrong
-                        ? "border-incorrect bg-incorrect/10"
+                        ? "border-incorrect/60 bg-gradient-to-b from-white to-incorrect/10 cursor-pointer"
                         : hinted
-                          ? "border-correct bg-correct/10"
+                          ? "border-correct/60 bg-gradient-to-b from-white to-correct/10 cursor-pointer"
                           : selected
-                            ? "border-brand-600 bg-brand-100"
+                            ? "border-brand-500 bg-gradient-to-b from-white to-brand-100 cursor-pointer"
                             : free
-                              ? "border-brand-300 bg-white hover:bg-brand-50"
-                              : "border-ink-200 bg-ink-100 opacity-70"
+                              ? "border-brand-200/70 bg-gradient-to-b from-white to-[#f3ead9] hover:to-brand-50 cursor-pointer"
+                              : "border-ink-400/50 bg-gradient-to-b from-ink-200 to-ink-400/60 cursor-not-allowed"
                     }`}
-                    aria-label={faceId ? getTileFace(faceId).label : "패"}
+                    aria-label={`${faceId ? getTileFace(faceId).label : "패"}${free ? "" : " (선택할 수 없음)"}`}
+                    aria-disabled={!free}
                     data-free={free}
                   >
-                    {faceId && <MahjongTileFace faceId={faceId} className="h-full w-full" />}
+                    {faceId && (
+                      <MahjongTileFace
+                        faceId={faceId}
+                        className="h-full w-full"
+                        style={free ? undefined : { filter: "grayscale(0.6) brightness(0.65)" }}
+                      />
+                    )}
                   </button>
                 );
               })}
