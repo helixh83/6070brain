@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     template: "%s | 두뇌청춘",
   },
   description:
-    "회원가입 없이 바로 시작하는 무료 두뇌게임과 추억 콘텐츠. 기억력, 집중력, 언어력, 계산력 게임을 매일 즐겨보세요.",
+    "회원가입 없이 바로 시작하는 무료 두뇌게임과 추억 콘텐츠. 기억력, 집중력, 언어력 게임을 매일 즐겨보세요.",
   openGraph: {
     type: "website",
     locale: "ko_KR",

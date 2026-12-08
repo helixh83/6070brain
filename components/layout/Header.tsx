@@ -5,8 +5,7 @@ const NAV_ITEMS = [
   { href: "/memory/number-memory", label: "기억력" },
   { href: "/focus/find-difference", label: "집중력" },
   { href: "/language/proverb-quiz", label: "언어력" },
-  { href: "/calculation/money-game", label: "계산력" },
-  { href: "/retro/retro-quiz", label: "추억의 놀이터" },
+  { href: "/retro", label: "추억의 놀이터" },
   { href: "/health/dementia-prevention", label: "건강정보" },
   { href: "/record", label: "나의 기록" },
 ];

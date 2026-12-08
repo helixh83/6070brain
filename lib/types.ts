@@ -1,11 +1,6 @@
 export type Difficulty = "easy" | "normal" | "hard";
 
-export type GameCategory =
-  | "memory"
-  | "focus"
-  | "language"
-  | "calculation"
-  | "retro";
+export type GameCategory = "memory" | "focus" | "language" | "retro";
 
 export interface GameMeta {
   id: string;

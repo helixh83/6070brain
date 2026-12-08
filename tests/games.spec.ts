@@ -187,21 +187,39 @@ test.describe("브레인 게임 스모크 테스트", () => {
     expect(errors).toEqual([]);
   });
 
-  test("계산력: 잔돈 계산 - 5문제를 끝까지 완료한다", async ({ page }) => {
+  test("추억의 놀이터: 마작 - 쉬움 난이도를 끝까지 완료한다", async ({ page }) => {
     const errors = collectConsoleErrors(page);
-    await page.goto("/calculation/money-game");
-    await startGame(page);
-    await playTextQuiz(page, 5);
+    await page.goto("/retro/mahjong");
 
-    await expect(page.getByText("결과", { exact: true })).toBeVisible();
-    expect(errors).toEqual([]);
-  });
-
-  test("추억의 놀이터: 추억 퀴즈 - 5문제를 끝까지 완료한다", async ({ page }) => {
-    const errors = collectConsoleErrors(page);
-    await page.goto("/retro/retro-quiz");
+    await page.getByRole("radio", { name: "쉬움" }).click();
     await startGame(page);
-    await playChoiceQuiz(page, 5);
+
+    for (let round = 0; round < 500; round++) {
+      if (await page.getByText("결과", { exact: true }).isVisible()) break;
+
+      const freeTiles = page.locator('button[data-free="true"]');
+      const labels = await freeTiles.evaluateAll((els) => els.map((el) => el.getAttribute("aria-label")));
+
+      let matchIndexA = -1;
+      let matchIndexB = -1;
+      outer: for (let i = 0; i < labels.length; i++) {
+        for (let j = i + 1; j < labels.length; j++) {
+          if (labels[i] === labels[j]) {
+            matchIndexA = i;
+            matchIndexB = j;
+            break outer;
+          }
+        }
+      }
+
+      if (matchIndexA === -1) {
+        await page.getByRole("button", { name: "패 다시 섞기" }).first().click();
+        continue;
+      }
+
+      await freeTiles.nth(matchIndexA).click();
+      await freeTiles.nth(matchIndexB).click();
+    }
 
     await expect(page.getByText("결과", { exact: true })).toBeVisible();
     expect(errors).toEqual([]);

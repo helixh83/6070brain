@@ -36,7 +36,7 @@ export default function FindDifferenceGame() {
   const { bestScore, recordResult, resetSaved } = useGameRecord(game.id);
 
   const [status, setStatus] = useState<GameStatus>("READY");
-  const [difficulty, setDifficulty] = useState<Difficulty>("easy");
+  const [difficulty, setDifficulty] = useState<Difficulty>("normal");
   const [scene, setScene] = useState<SceneId>("yard");
   const [differentIds, setDifferentIds] = useState<Set<string>>(new Set());
   const [foundIds, setFoundIds] = useState<Set<string>>(new Set());
@@ -96,7 +96,12 @@ export default function FindDifferenceGame() {
       {status === "READY" && (
         <div>
           <DifficultySelector options={DIFFICULTY_OPTIONS} value={difficulty} onChange={setDifficulty} />
-          <Button onClick={startGame}>게임 시작</Button>
+          <Button
+            onClick={startGame}
+            className="mt-6 min-h-20 w-full text-2xl shadow-lg shadow-brand-600/30 sm:w-auto sm:min-w-72"
+          >
+            게임 시작
+          </Button>
         </div>
       )}
 
