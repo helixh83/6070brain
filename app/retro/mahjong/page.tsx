@@ -20,6 +20,7 @@ export default function Page() {
     <GamePageLayout
       title="오늘의 마작"
       description="같은 그림의 패 두 개를 찾아 모두 제거해보세요."
+      maxWidth="max-w-5xl"
       instructions={[
         "난이도를 선택하고 게임을 시작합니다.",
         "다른 패에 가려지지 않고, 좌우 중 한쪽이 비어 있는 패만 선택할 수 있습니다.",

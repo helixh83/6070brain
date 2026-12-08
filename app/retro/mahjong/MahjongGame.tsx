@@ -258,10 +258,10 @@ export default function MahjongGame() {
             className="relative mx-auto"
             style={{
               display: "grid",
-              gridTemplateColumns: `repeat(${cols}, minmax(2.2rem, 1fr))`,
-              gridTemplateRows: `repeat(${rows}, minmax(2.6rem, 1fr))`,
-              gap: "2px",
-              maxWidth: `${cols * 3.2}rem`,
+              gridTemplateColumns: `repeat(${cols}, minmax(2.8rem, 1fr))`,
+              gridTemplateRows: `repeat(${rows}, minmax(3.3rem, 1fr))`,
+              gap: "3px",
+              maxWidth: `${cols * 4}rem`,
             }}
           >
             {positions

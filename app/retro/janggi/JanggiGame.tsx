@@ -201,7 +201,7 @@ export default function JanggiGame() {
           </div>
 
           <div
-            className="mx-auto w-full max-w-[26rem] rounded-xl border border-ink-300 bg-[#e8c88a] p-2"
+            className="mx-auto w-full max-w-[34rem] rounded-xl border border-ink-300 bg-[#e8c88a] p-2"
             style={{
               display: "grid",
               gridTemplateColumns: `repeat(${COLS}, 1fr)`,
@@ -233,11 +233,17 @@ export default function JanggiGame() {
                   >
                     {cell && (
                       <span
-                        className={`flex h-[78%] w-[78%] items-center justify-center rounded-full text-[0.95rem] font-extrabold shadow-md sm:text-lg ${
-                          cell.color === "blue"
-                            ? "bg-gradient-to-b from-sky-500 to-sky-800 text-white"
-                            : "bg-gradient-to-b from-rose-500 to-rose-800 text-white"
-                        } ${isLastFrom || isLastTo ? "ring-2 ring-offset-1 ring-correct" : ""}`}
+                        style={{
+                          background:
+                            cell.color === "blue"
+                              ? "radial-gradient(circle at 32% 26%, #7dd3fc, #0c4a6e 78%)"
+                              : "radial-gradient(circle at 32% 26%, #fda4af, #7f1d1d 78%)",
+                          boxShadow:
+                            "inset 0 -4px 5px rgba(0,0,0,0.4), inset 0 2px 2px rgba(255,255,255,0.5), 0 3px 4px rgba(0,0,0,0.4)",
+                        }}
+                        className={`flex h-[80%] w-[80%] items-center justify-center rounded-full text-[0.95rem] font-extrabold text-white sm:text-lg ${
+                          isLastFrom || isLastTo ? "ring-2 ring-offset-1 ring-correct" : ""
+                        }`}
                       >
                         {label}
                       </span>

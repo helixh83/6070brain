@@ -20,6 +20,7 @@ export default function Page() {
     <GamePageLayout
       title="오목 한판"
       description="컴퓨터를 상대로 다섯 개의 돌을 먼저 이어보세요."
+      maxWidth="max-w-5xl"
       instructions={[
         "난이도를 선택하고 게임을 시작합니다. 당신은 항상 검은 돌로 먼저 둡니다.",
         "원하는 칸을 눌러 돌을 놓으면 컴퓨터가 이어서 흰 돌을 놓습니다.",

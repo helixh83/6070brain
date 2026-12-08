@@ -18,6 +18,7 @@ export default function Page() {
     <GamePageLayout
       title="장기 한판"
       description="컴퓨터를 상대로 궁을 지키며 승부를 겨뤄보세요."
+      maxWidth="max-w-5xl"
       instructions={[
         "난이도를 선택하고 게임을 시작합니다. 당신은 항상 파란 말로 먼저 둡니다.",
         "내 말을 눌러 선택하면 이동할 수 있는 칸에 초록색 표시가 나타납니다.",

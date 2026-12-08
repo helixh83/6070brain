@@ -171,7 +171,7 @@ export default function OmokGame() {
           </div>
 
           <div
-            className="mx-auto aspect-square w-full max-w-[32rem] rounded-xl border border-ink-300 bg-[#e8c88a] p-1"
+            className="mx-auto aspect-square w-full max-w-[42rem] rounded-xl border border-ink-300 bg-[#e8c88a] p-1"
             style={{
               display: "grid",
               gridTemplateColumns: `repeat(${BOARD_SIZE}, 1fr)`,
@@ -192,9 +192,17 @@ export default function OmokGame() {
                   >
                     {cell && (
                       <span
-                        className={`block h-[80%] w-[80%] rounded-full shadow ${
-                          cell === "black" ? "bg-ink-900" : "border border-ink-300 bg-white"
-                        } ${isLast ? "ring-2 ring-brand-600" : ""}`}
+                        style={{
+                          background:
+                            cell === "black"
+                              ? "radial-gradient(circle at 35% 28%, #6b7280, #0b0d10 72%)"
+                              : "radial-gradient(circle at 35% 28%, #ffffff, #cfd3d8 75%)",
+                          boxShadow:
+                            cell === "black"
+                              ? "inset 0 -3px 4px rgba(0,0,0,0.6), inset 0 2px 2px rgba(255,255,255,0.25), 0 3px 4px rgba(0,0,0,0.45)"
+                              : "inset 0 -3px 4px rgba(0,0,0,0.2), inset 0 2px 2px rgba(255,255,255,0.9), 0 3px 4px rgba(0,0,0,0.35)",
+                        }}
+                        className={`block h-[82%] w-[82%] rounded-full ${isLast ? "ring-2 ring-brand-600" : ""}`}
                       />
                     )}
                   </button>
