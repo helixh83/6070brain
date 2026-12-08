@@ -2,31 +2,28 @@
 
 import { useEffect, useRef, useState } from "react";
 import Button from "@/components/common/Button";
-import DifficultySelector, { DifficultyOption } from "@/components/game/DifficultySelector";
 import GameResultCard from "@/components/game/GameResultCard";
 import { useGameRecord } from "@/hooks/useGameRecord";
-import { scorePercent } from "@/lib/scoring";
 import { getGameById, GAMES } from "@/data/games";
 import type { Difficulty, GameStatus } from "@/lib/types";
 
-const DIFFICULTY_OPTIONS: DifficultyOption[] = [
-  { value: "easy", label: "쉬움", helper: "숫자 3개" },
-  { value: "normal", label: "보통", helper: "숫자 4개" },
-  { value: "hard", label: "어려움", helper: "숫자 5~6개" },
-];
-
-const SHOW_MS: Record<Difficulty, number> = { easy: 3000, normal: 3500, hard: 4500 };
-const ROUNDS = 3;
-
-/** 어려움 난이도는 라운드마다 5개 또는 6개 중 하나를 무작위로 사용한다. */
-function digitCountFor(difficulty: Difficulty): number {
-  if (difficulty === "easy") return 3;
-  if (difficulty === "normal") return 4;
-  return Math.random() < 0.5 ? 5 : 6;
-}
+const START_DIGITS = 6;
+const MAX_ATTEMPTS_PER_LEVEL = 2;
+const RESULT_MAX_SCORE = 20;
 
 function randomDigits(count: number): number[] {
   return Array.from({ length: count }, () => Math.floor(Math.random() * 10));
+}
+
+/** 보여주는 시간은 자릿수가 늘어날수록 함께 늘어난다. */
+function showMsFor(count: number): number {
+  return 1200 + count * 500;
+}
+
+function bucketDifficulty(reached: number): Difficulty {
+  if (reached <= 7) return "easy";
+  if (reached <= 9) return "normal";
+  return "hard";
 }
 
 export default function NumberMemoryGame() {
@@ -35,38 +32,39 @@ export default function NumberMemoryGame() {
   const { bestScore, recordResult, resetSaved } = useGameRecord(game.id);
 
   const [status, setStatus] = useState<GameStatus>("READY");
-  const [difficulty, setDifficulty] = useState<Difficulty>("normal");
-  const [round, setRound] = useState(0);
+  const [digitCount, setDigitCount] = useState(START_DIGITS);
+  const [attempt, setAttempt] = useState(1);
+  const [maxReached, setMaxReached] = useState(0);
   const [phase, setPhase] = useState<"show" | "input">("show");
   const [digits, setDigits] = useState<number[]>([]);
   const [input, setInput] = useState<number[]>([]);
-  const [correctCount, setCorrectCount] = useState(0);
-  const [lastRoundCorrect, setLastRoundCorrect] = useState<boolean | null>(null);
+  const [lastResult, setLastResult] = useState<"correct" | "wrong" | null>(null);
+  const [finalReached, setFinalReached] = useState(0);
   const [finalDuration, setFinalDuration] = useState(0);
   const startedAt = useRef<number>(0);
 
   useEffect(() => {
     if (status === "PLAYING" && phase === "show") {
-      const timer = setTimeout(() => setPhase("input"), SHOW_MS[difficulty]);
+      const timer = setTimeout(() => setPhase("input"), showMsFor(digitCount));
       return () => clearTimeout(timer);
     }
-  }, [status, phase, difficulty]);
+  }, [status, phase, digitCount]);
+
+  function beginRound(count: number) {
+    setDigits(randomDigits(count));
+    setInput([]);
+    setPhase("show");
+  }
 
   function startGame() {
     resetSaved();
-    setDifficulty(difficulty);
-    setRound(0);
-    setCorrectCount(0);
-    setLastRoundCorrect(null);
+    setDigitCount(START_DIGITS);
+    setAttempt(1);
+    setMaxReached(0);
+    setLastResult(null);
     startedAt.current = Date.now();
-    beginRound();
+    beginRound(START_DIGITS);
     setStatus("PLAYING");
-  }
-
-  function beginRound() {
-    setDigits(randomDigits(digitCountFor(difficulty)));
-    setInput([]);
-    setPhase("show");
   }
 
   function pressDigit(d: number) {
@@ -80,25 +78,43 @@ export default function NumberMemoryGame() {
 
   function submitRound() {
     const correct = input.length === digits.length && input.every((v, i) => v === digits[i]);
-    setLastRoundCorrect(correct);
-    if (correct) setCorrectCount((c) => c + 1);
 
-    const nextRound = round + 1;
-    if (nextRound >= ROUNDS) {
-      finishGame(correct ? correctCount + 1 : correctCount);
-    } else {
+    if (correct) {
+      const newMax = Math.max(maxReached, digitCount);
+      setMaxReached(newMax);
+      setLastResult("correct");
       setTimeout(() => {
-        setRound(nextRound);
-        setLastRoundCorrect(null);
-        beginRound();
+        const nextCount = digitCount + 1;
+        setDigitCount(nextCount);
+        setAttempt(1);
+        setLastResult(null);
+        beginRound(nextCount);
       }, 900);
+      return;
+    }
+
+    setLastResult("wrong");
+    if (attempt < MAX_ATTEMPTS_PER_LEVEL) {
+      setTimeout(() => {
+        setAttempt((a) => a + 1);
+        setLastResult(null);
+        beginRound(digitCount);
+      }, 900);
+    } else {
+      setTimeout(() => finishGame(maxReached), 900);
     }
   }
 
-  function finishGame(finalCorrect: number) {
+  function finishGame(reached: number) {
     const duration = Math.round((Date.now() - startedAt.current) / 1000);
-    const score = scorePercent(finalCorrect, ROUNDS);
-    recordResult({ score, maxScore: 100, difficulty, duration, success: finalCorrect >= Math.ceil(ROUNDS / 2) });
+    recordResult({
+      score: reached,
+      maxScore: RESULT_MAX_SCORE,
+      difficulty: bucketDifficulty(reached),
+      duration,
+      success: reached >= START_DIGITS,
+    });
+    setFinalReached(reached);
     setFinalDuration(duration);
     setStatus("RESULT");
   }
@@ -107,20 +123,23 @@ export default function NumberMemoryGame() {
     <div>
       {status === "READY" && (
         <div>
-          <DifficultySelector options={DIFFICULTY_OPTIONS} value={difficulty} onChange={setDifficulty} />
           <Button
             onClick={startGame}
-            className="mt-6 min-h-20 w-full text-2xl shadow-lg shadow-brand-600/30 sm:w-auto sm:min-w-72"
+            className="min-h-20 w-full text-2xl shadow-lg shadow-brand-600/30 sm:w-auto sm:min-w-72"
           >
             게임 시작
           </Button>
+          <p className="mt-6 text-ink-700">
+            {START_DIGITS}자리 숫자부터 시작해서, 맞힐 때마다 한 자리씩 늘어납니다. 한 자릿수당
+            두 번의 기회가 있고, 두 번 모두 틀리면 그동안 도달한 자릿수가 기록됩니다.
+          </p>
         </div>
       )}
 
       {status === "PLAYING" && (
         <div className="rounded-2xl border border-brand-100 bg-white p-6 sm:p-8">
           <p className="mb-4 text-lg font-bold text-ink-700">
-            {round + 1} / {ROUNDS} 라운드
+            {digitCount}자리 숫자 · {attempt} / {MAX_ATTEMPTS_PER_LEVEL}번째 시도
           </p>
 
           {phase === "show" && (
@@ -172,13 +191,17 @@ export default function NumberMemoryGame() {
                   정답 확인
                 </Button>
               </div>
-              {lastRoundCorrect !== null && (
+              {lastResult !== null && (
                 <p
                   className={`mt-3 text-lg font-bold ${
-                    lastRoundCorrect ? "text-correct" : "text-incorrect"
+                    lastResult === "correct" ? "text-correct" : "text-incorrect"
                   }`}
                 >
-                  {lastRoundCorrect ? "정답입니다! ⭕" : "다음 라운드에 도전해보세요. ❌"}
+                  {lastResult === "correct"
+                    ? `정답입니다! 다음은 ${digitCount + 1}자리에 도전해요. ⭕`
+                    : attempt < MAX_ATTEMPTS_PER_LEVEL
+                      ? "아쉬워요, 같은 자릿수로 한 번 더 도전해보세요. ❌"
+                      : "여기까지 도전하셨어요. ❌"}
                 </p>
               )}
             </div>
@@ -188,12 +211,16 @@ export default function NumberMemoryGame() {
 
       {status === "RESULT" && (
         <GameResultCard
-          score={scorePercent(correctCount, ROUNDS)}
-          maxScore={100}
+          score={finalReached}
+          maxScore={RESULT_MAX_SCORE}
           bestScore={bestScore}
           duration={finalDuration}
-          success={correctCount >= Math.ceil(ROUNDS / 2)}
-          message={`${ROUNDS}라운드 중 ${correctCount}번 맞히셨어요.`}
+          success={finalReached >= START_DIGITS}
+          message={
+            finalReached > 0
+              ? `틀리지 않고 ${finalReached}자리 숫자까지 기억하셨어요.`
+              : `${START_DIGITS}자리 숫자부터 다시 도전해보세요.`
+          }
           onRetry={() => setStatus("READY")}
           relatedGames={related}
         />

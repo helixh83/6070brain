@@ -4,7 +4,13 @@ import { useRef, useState, MouseEvent, TouchEvent } from "react";
 import Button from "@/components/common/Button";
 import DifficultySelector, { DifficultyOption } from "@/components/game/DifficultySelector";
 import GameResultCard from "@/components/game/GameResultCard";
-import SceneIllustration, { SCENE_FEATURES, SCENE_IDS, SceneId } from "@/components/game/SceneIllustration";
+import PhotoScene from "@/components/game/PhotoScene";
+import {
+  ATTRACTION_FEATURES,
+  ATTRACTION_IDS,
+  ATTRACTION_META,
+  type AttractionId,
+} from "@/lib/games/find-difference/attractions";
 import { useGameRecord } from "@/hooks/useGameRecord";
 import { getGameById, GAMES } from "@/data/games";
 import type { Difficulty, GameStatus } from "@/lib/types";
@@ -17,12 +23,12 @@ const DIFFICULTY_OPTIONS: DifficultyOption[] = [
 
 const DIFF_COUNT: Record<Difficulty, number> = { easy: 3, normal: 4, hard: 5 };
 
-function pickScene(): SceneId {
-  return SCENE_IDS[Math.floor(Math.random() * SCENE_IDS.length)];
+function pickScene(): AttractionId {
+  return ATTRACTION_IDS[Math.floor(Math.random() * ATTRACTION_IDS.length)];
 }
 
-function pickDifferences(scene: SceneId, count: number): Set<string> {
-  const ids = SCENE_FEATURES[scene].map((f) => f.id);
+function pickDifferences(scene: AttractionId, count: number): Set<string> {
+  const ids = ATTRACTION_FEATURES[scene].map((f) => f.id);
   for (let i = ids.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [ids[i], ids[j]] = [ids[j], ids[i]];
@@ -37,7 +43,7 @@ export default function FindDifferenceGame() {
 
   const [status, setStatus] = useState<GameStatus>("READY");
   const [difficulty, setDifficulty] = useState<Difficulty>("normal");
-  const [scene, setScene] = useState<SceneId>("yard");
+  const [scene, setScene] = useState<AttractionId>("eiffel");
   const [differentIds, setDifferentIds] = useState<Set<string>>(new Set());
   const [foundIds, setFoundIds] = useState<Set<string>>(new Set());
   const [wrongFlash, setWrongFlash] = useState(0);
@@ -66,7 +72,7 @@ export default function FindDifferenceGame() {
     const py = ((point.clientY - rect.top) / rect.height) * 100;
 
     let hit: string | null = null;
-    for (const f of SCENE_FEATURES[scene]) {
+    for (const f of ATTRACTION_FEATURES[scene]) {
       if (!differentIds.has(f.id) || foundIds.has(f.id)) continue;
       const dx = px - f.x;
       const dy = py - f.y;
@@ -95,24 +101,27 @@ export default function FindDifferenceGame() {
     <div>
       {status === "READY" && (
         <div>
-          <DifficultySelector options={DIFFICULTY_OPTIONS} value={difficulty} onChange={setDifficulty} />
           <Button
             onClick={startGame}
-            className="mt-6 min-h-20 w-full text-2xl shadow-lg shadow-brand-600/30 sm:w-auto sm:min-w-72"
+            className="min-h-20 w-full text-2xl shadow-lg shadow-brand-600/30 sm:w-auto sm:min-w-72"
           >
             게임 시작
           </Button>
+          <div className="mt-6">
+            <DifficultySelector options={DIFFICULTY_OPTIONS} value={difficulty} onChange={setDifficulty} />
+          </div>
         </div>
       )}
 
       {status === "PLAYING" && (
         <div className="rounded-2xl border border-brand-100 bg-white p-4 sm:p-6">
-          <p className="mb-4 text-lg font-bold text-ink-700">
+          <p className="mb-1 text-lg font-bold text-ink-700">
             찾은 다른 점: {foundIds.size} / {differentIds.size}
           </p>
+          <p className="mb-4 text-base text-ink-500">📍 {ATTRACTION_META[scene].title}</p>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="overflow-hidden rounded-xl border border-sand">
-              <SceneIllustration scene={scene} differentIds={new Set()} className="block w-full" />
+              <PhotoScene attraction={scene} differentIds={new Set()} className="block w-full" />
             </div>
             <div
               ref={rightRef}
@@ -120,8 +129,8 @@ export default function FindDifferenceGame() {
               onTouchStart={handleClick}
               className="relative cursor-pointer overflow-hidden rounded-xl border border-sand"
             >
-              <SceneIllustration scene={scene} differentIds={differentIds} className="block w-full" />
-              {SCENE_FEATURES[scene]
+              <PhotoScene attraction={scene} differentIds={differentIds} className="block w-full" />
+              {ATTRACTION_FEATURES[scene]
                 .filter((f) => differentIds.has(f.id) && foundIds.has(f.id))
                 .map((f) => (
                 <span
@@ -141,6 +150,7 @@ export default function FindDifferenceGame() {
           <p className="mt-3 text-base text-ink-500" key={wrongFlash}>
             왼쪽과 오른쪽 그림을 비교하며 오른쪽 그림에서 다른 부분을 눌러보세요.
           </p>
+          <p className="mt-2 text-xs text-ink-400">{ATTRACTION_META[scene].credit}</p>
         </div>
       )}
 

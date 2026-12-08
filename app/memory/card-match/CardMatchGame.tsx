@@ -6,6 +6,8 @@ import DifficultySelector, { DifficultyOption } from "@/components/game/Difficul
 import GameResultCard from "@/components/game/GameResultCard";
 import { useGameRecord } from "@/hooks/useGameRecord";
 import { getGameById, GAMES } from "@/data/games";
+import { getTileFace, TILE_FACES } from "@/lib/games/mahjong/tileFaces";
+import MahjongTileFace from "@/components/game/MahjongTileFace";
 import type { Difficulty, GameStatus } from "@/lib/types";
 
 const DIFFICULTY_OPTIONS: DifficultyOption[] = [
@@ -15,7 +17,7 @@ const DIFFICULTY_OPTIONS: DifficultyOption[] = [
 ];
 
 const CARD_COUNT: Record<Difficulty, number> = { easy: 6, normal: 12, hard: 16 };
-const EMOJI_POOL = ["🍎", "🍌", "🍇", "🍊", "🍓", "🍑", "🍒", "🍉", "🥝", "🍍", "🥥", "🫐"];
+const SYMBOL_POOL = TILE_FACES.map((face) => face.id);
 
 interface Card {
   key: number;
@@ -26,7 +28,7 @@ interface Card {
 
 function buildDeck(count: number): Card[] {
   const pairCount = count / 2;
-  const symbols = EMOJI_POOL.slice(0, pairCount);
+  const symbols = SYMBOL_POOL.slice(0, pairCount);
   const pairs = [...symbols, ...symbols];
   for (let i = pairs.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -117,13 +119,15 @@ export default function CardMatchGame() {
     <div>
       {status === "READY" && (
         <div>
-          <DifficultySelector options={DIFFICULTY_OPTIONS} value={difficulty} onChange={setDifficulty} />
           <Button
             onClick={startGame}
-            className="mt-6 min-h-20 w-full text-2xl shadow-lg shadow-brand-600/30 sm:w-auto sm:min-w-72"
+            className="min-h-20 w-full text-2xl shadow-lg shadow-brand-600/30 sm:w-auto sm:min-w-72"
           >
             게임 시작
           </Button>
+          <div className="mt-6">
+            <DifficultySelector options={DIFFICULTY_OPTIONS} value={difficulty} onChange={setDifficulty} />
+          </div>
         </div>
       )}
 
@@ -136,14 +140,20 @@ export default function CardMatchGame() {
                 key={card.key}
                 onClick={() => flipCard(card.key)}
                 disabled={card.matched}
-                className={`flex aspect-square min-h-16 items-center justify-center rounded-xl text-3xl transition sm:text-4xl ${
+                className={`flex aspect-square min-h-16 items-center justify-center rounded-xl p-1 transition ${
                   card.flipped || card.matched
                     ? "bg-brand-100"
                     : "bg-ink-300 hover:bg-ink-300/80"
                 } ${card.matched ? "opacity-60" : ""}`}
-                aria-label={card.flipped || card.matched ? card.symbol : "카드"}
+                aria-label={card.flipped || card.matched ? getTileFace(card.symbol).label : "카드"}
               >
-                {card.flipped || card.matched ? card.symbol : "❔"}
+                {card.flipped || card.matched ? (
+                  <MahjongTileFace faceId={card.symbol} className="h-full w-full" />
+                ) : (
+                  <span className="text-3xl sm:text-4xl" aria-hidden="true">
+                    ❔
+                  </span>
+                )}
               </button>
             ))}
           </div>

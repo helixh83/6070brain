@@ -74,13 +74,15 @@ export default function DifferentLetterGame() {
     <div>
       {status === "READY" && (
         <div>
-          <DifficultySelector options={DIFFICULTY_OPTIONS} value={difficulty} onChange={setDifficulty} />
           <Button
             onClick={startGame}
-            className="mt-6 min-h-20 w-full text-2xl shadow-lg shadow-brand-600/30 sm:w-auto sm:min-w-72"
+            className="min-h-20 w-full text-2xl shadow-lg shadow-brand-600/30 sm:w-auto sm:min-w-72"
           >
             게임 시작
           </Button>
+          <div className="mt-6">
+            <DifficultySelector options={DIFFICULTY_OPTIONS} value={difficulty} onChange={setDifficulty} />
+          </div>
         </div>
       )}
 

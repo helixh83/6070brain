@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { collectConsoleErrors, startGame } from "./helpers";
-import { SCENE_FEATURES, SCENE_IDS } from "../components/game/SceneIllustration";
+import { ATTRACTION_FEATURES, ATTRACTION_IDS } from "../lib/games/find-difference/attractions";
 
 /** 5문제 "정답 입력/선택 후 다음 문제" 패턴 게임(초성 퀴즈, 속담 퀴즈, 잔돈 계산, 추억 퀴즈) 공용 진행 로직. */
 async function playTextQuiz(page: import("@playwright/test").Page, rounds: number) {
@@ -101,20 +101,39 @@ test.describe("브레인 게임 스모크 테스트", () => {
     expect(errors).toEqual([]);
   });
 
-  test("기억력: 숫자 기억하기 - 3라운드를 끝까지 완료한다", async ({ page }) => {
+  test("기억력: 숫자 기억하기 - 자릿수를 높여가다가 틀리면 결과가 나온다", async ({ page }) => {
     const errors = collectConsoleErrors(page);
     await page.goto("/memory/number-memory");
     await startGame(page);
 
-    for (let round = 0; round < 3; round++) {
-      await expect(page.locator("span.h-16").first()).toBeVisible({ timeout: 10_000 });
-      const digitCount = await page.locator("span.h-16").count();
-      await expect(page.getByRole("button", { name: "정답 확인" })).toBeVisible({ timeout: 10_000 });
-      const zeroButton = page.getByRole("button", { name: "0", exact: true });
-      for (let i = 0; i < digitCount; i++) {
-        await zeroButton.click();
+    async function readDigits(): Promise<number[]> {
+      const spans = page.locator("span.bg-brand-100");
+      await spans.first().waitFor({ timeout: 10_000 });
+      const texts = await spans.allTextContents();
+      return texts.map((t) => Number(t));
+    }
+
+    async function answer(digits: number[]) {
+      await expect(page.getByRole("button", { name: "정답 확인" })).toBeVisible({ timeout: 15_000 });
+      for (const d of digits) {
+        await page.getByRole("button", { name: String(d), exact: true }).click();
       }
       await page.getByRole("button", { name: "정답 확인" }).click();
+    }
+
+    // 두 레벨은 정답을 맞혀 자릿수를 올린다.
+    for (let round = 0; round < 2; round++) {
+      const digits = await readDigits();
+      await answer(digits);
+      await page.waitForTimeout(1000);
+    }
+
+    // 다음 레벨은 일부러 두 번 틀려 게임을 종료시킨다.
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const digits = await readDigits();
+      const wrong = digits.map((d) => (d + 1) % 10);
+      await answer(wrong);
+      await page.waitForTimeout(1000);
     }
 
     await expect(page.getByText("결과", { exact: true })).toBeVisible();
@@ -155,7 +174,7 @@ test.describe("브레인 게임 스모크 테스트", () => {
     const box = await rightPanel.boundingBox();
     if (!box) throw new Error("오른쪽 그림 영역을 찾을 수 없습니다.");
 
-    const allFeatures = SCENE_IDS.flatMap((id) => SCENE_FEATURES[id]);
+    const allFeatures = ATTRACTION_IDS.flatMap((id) => ATTRACTION_FEATURES[id]);
     for (const feature of allFeatures) {
       const x = box.x + (feature.x / 100) * box.width;
       const y = box.y + (feature.y / 100) * box.height;
