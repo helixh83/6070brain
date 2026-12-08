@@ -10,6 +10,8 @@ import { formatClock } from "@/lib/scoring";
 import { boardSize, buildLayout, blockedReason, isFree, type TilePosition } from "@/lib/games/mahjong/layout";
 import { buildSolvableDeal } from "@/lib/games/mahjong/deal";
 import { loadBestTimes, saveBestTimeIfBetter } from "@/lib/games/mahjong/bestTime";
+import { getTileFace } from "@/lib/games/mahjong/tileFaces";
+import MahjongTileFace from "@/components/game/MahjongTileFace";
 import type { Difficulty, GameStatus } from "@/lib/types";
 
 const DIFFICULTY_OPTIONS: DifficultyOption[] = [
@@ -265,6 +267,7 @@ export default function MahjongGame() {
                 const selected = selectedId === p.id;
                 const wrong = wrongIds.has(p.id);
                 const hinted = hintIds.has(p.id);
+                const faceId = symbolById.get(p.id);
                 return (
                   <button
                     key={p.id}
@@ -275,7 +278,7 @@ export default function MahjongGame() {
                       zIndex: p.layer + 1,
                       transform: `translate(${p.layer * 5}px, ${-p.layer * 5}px)`,
                     }}
-                    className={`flex aspect-square items-center justify-center rounded-lg border-2 text-lg shadow-sm transition sm:text-2xl ${
+                    className={`flex aspect-square items-center justify-center rounded-lg border-2 p-0.5 shadow-sm transition ${
                       wrong
                         ? "border-incorrect bg-incorrect/10"
                         : hinted
@@ -284,12 +287,12 @@ export default function MahjongGame() {
                             ? "border-brand-600 bg-brand-100"
                             : free
                               ? "border-brand-300 bg-white hover:bg-brand-50"
-                              : "border-ink-200 bg-ink-100 text-ink-400"
+                              : "border-ink-200 bg-ink-100 opacity-70"
                     }`}
-                    aria-label={symbolById.get(p.id) ?? "패"}
+                    aria-label={faceId ? getTileFace(faceId).label : "패"}
                     data-free={free}
                   >
-                    {symbolById.get(p.id)}
+                    {faceId && <MahjongTileFace faceId={faceId} className="h-full w-full" />}
                   </button>
                 );
               })}
